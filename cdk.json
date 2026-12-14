@@ -1,0 +1,10 @@
+{
+  "app": "npx --no-install tsx infra/app.ts",
+  "versionReporting": false,
+  "cli-telemetry": false,
+  "context": {
+    "@aws-cdk/core:defaultCrossStackReferences": "strong",
+    "chatGptOAuthCallbacks": [],
+    "bedrockModelId": "us.openai.example"
+  }
+}

@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="630" viewBox="0 0 960 630" role="img" aria-labelledby="title description">
+<title id="title">Customer Order Management · Plugin architecture · ChatGPT Work</title>
+<desc id="description">ChatGPT Work and Codex use the same Customer Order Management plugin. In ChatGPT Work a chat request invokes a business tool. The read-only sidebar uses an app-only launcher. Both use the same connection. The plugin uses the app ID in .app.json to select the registered Customer Operations app. Cognito issues a scoped MCP token for each signed-in user. MCP verifies the user and signs a request to the Orders REST API, which checks access in DynamoDB.</desc>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="960" height="630" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e" stroke="none"/>
+<text x="42" y="36" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">CUSTOMER ORDER MANAGEMENT</text>
+<text x="933" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#435e75">AWS   ·   us-east-1</text>
+<text x="24" y="75" text-anchor="start" font-size="30" font-weight="700" fill="#112f32">Plugin architecture · ChatGPT Work</text>
+<rect x="22" y="98" width="916" height="300" rx="15" fill="#f1f5f9" stroke="none"/>
+<text x="40" y="126" text-anchor="start" font-size="13" font-weight="700" fill="#435e75" letter-spacing="1.1">ONE PLUGIN FOR CHATGPT WORK AND CODEX  /  OAUTH 2.0 + PKCE</text>
+<rect x="22" y="440" width="916" height="133" rx="15" fill="#e5f5ef" stroke="none"/>
+<g>
+<rect x="38" y="142" width="230" height="94" rx="10" fill="#ffffff" stroke="#cad8e5"/>
+<g transform="translate(52 155) scale(0.9167)">
+<path d="M12 1 2 6.5V17l10 6 10-6V6.5ZM2 6.5l10 6 10-6M12 12.5V23M7 4l10 5.5v5" stroke="#2456b5" stroke-width="1.85" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="82" y="172" text-anchor="start" font-size="17" font-weight="700" fill="#112f32">Shared plugin</text>
+<text x="52" y="199" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75" textLength="185" lengthAdjust="spacingAndGlyphs">Customer Order Management</text>
+<text x="52" y="220" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">Three skills · App ID in .app.json</text>
+</g>
+<g>
+<rect x="365" y="142" width="230" height="94" rx="10" fill="#ffffff" stroke="#cad8e5"/>
+<g transform="translate(379 155) scale(0.9167)">
+<path d="M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM2 9h20M6 6h.1M10 6h.1" stroke="#6d3bae" stroke-width="1.85" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="409" y="172" text-anchor="start" font-size="17" font-weight="700" fill="#112f32">Browser</text>
+<text x="379" y="199" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">User signs in with</text>
+<text x="379" y="220" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">a Cognito account</text>
+</g>
+<g>
+<rect x="38" y="285" width="230" height="94" rx="10" fill="#ffffff" stroke="#cad8e5"/>
+<g transform="translate(52 298) scale(0.9167)">
+<path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2" stroke="#2456b5" stroke-width="1.85" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="82" y="315" text-anchor="start" font-size="17" font-weight="700" fill="#112f32">Registered app</text>
+<text x="52" y="342" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">Customer Operations</text>
+<text x="52" y="363" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">OAuth connection per user</text>
+</g>
+<g>
+<rect x="365" y="285" width="230" height="94" rx="10" fill="#ffffff" stroke="#cad8e5"/>
+<g transform="translate(379 298) scale(0.9167)">
+<path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6ZM8 12l3 3 5-6" stroke="#6d3bae" stroke-width="1.85" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="409" y="315" text-anchor="start" font-size="17" font-weight="700" fill="#112f32">Amazon Cognito</text>
+<text x="379" y="342" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">Issues an access token</text>
+<text x="379" y="363" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">scoped to MCP</text>
+</g>
+<path d="M125 237 L125 284" stroke="#2456b5" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(125 284) rotate(90)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<text x="137" y="266" text-anchor="start" font-size="14" font-weight="700" fill="#2456b5">Look up app</text>
+<path d="M480 237 L480 284" stroke="#6d3bae" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(480 284) rotate(90)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#6d3bae"/>
+<path transform="translate(480 237) rotate(270)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#6d3bae"/>
+<text x="493" y="266" text-anchor="start" font-size="14" font-weight="700" fill="#6d3bae">Sign in</text>
+<path d="M364 187 H315 V265 H245 V283" stroke="#6d3bae" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(245 284) rotate(90)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#6d3bae"/>
+<text x="316.5" y="175" text-anchor="middle" font-size="13.5" font-weight="700" fill="#6d3bae">OAuth code</text>
+<text x="327" y="266" text-anchor="start" font-size="14" font-weight="600" fill="#6d3bae">HTTPS callback</text>
+<path d="M269.5 332 L363.5 332" stroke="#6d3bae" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(363.5 332) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#6d3bae"/>
+<path transform="translate(269.5 332) rotate(180)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#6d3bae"/>
+<text x="316.5" y="322" text-anchor="middle" font-size="12.8" font-weight="700" fill="#6d3bae">Code + PKCE</text>
+<text x="316.5" y="354" text-anchor="middle" font-size="13.5" font-weight="600" fill="#435e75">User token</text>
+<rect x="692" y="142" width="230" height="237" rx="10" fill="#e4ecf4" stroke="none"/>
+<text x="707" y="171" text-anchor="start" font-size="13" font-weight="700" fill="#435e75" letter-spacing="1.1">CHATGPT WORK</text>
+<text x="707" y="203" text-anchor="start" font-size="17" font-weight="700" fill="#2456b5">Chat request</text>
+<text x="707" y="227" text-anchor="start" font-size="15" font-weight="400" fill="#112f32">The model calls get_order</text>
+<text x="707" y="248" text-anchor="start" font-size="15" font-weight="400" fill="#112f32">to look up one order.</text>
+<path d="M707 266 H906" stroke="#c4d2df" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="707" y="296" text-anchor="start" font-size="17" font-weight="700" fill="#00705e">ChatGPT sidebar</text>
+<text x="707" y="320" text-anchor="start" font-size="15" font-weight="400" fill="#112f32">The app calls open_orders</text>
+<text x="707" y="341" text-anchor="start" font-size="15" font-weight="400" fill="#112f32">to display a read-only list</text>
+<text x="707" y="362" text-anchor="start" font-size="15" font-weight="400" fill="#112f32">of assigned orders.</text>
+<path d="M153 380 L153 458" stroke="#00705e" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(153 458) rotate(90)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<text x="166" y="436" text-anchor="start" font-size="14.5" font-weight="700" fill="#00705e">POST /mcp  ·  Bearer JWT</text>
+<text x="920" y="433" text-anchor="end" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1">PROTECTED SERVICES</text>
+<g>
+<rect x="38" y="459" width="230" height="94" rx="10" fill="#073e39" stroke="#073e39"/>
+<g transform="translate(52 472) scale(0.9167)">
+<path d="M7 3H3v18h4M17 3h4v18h-4M8 12h.1m3.9 0h.1m3.9 0h.1" stroke="#bdeaf3" stroke-width="1.85" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="82" y="489" text-anchor="start" font-size="17" font-weight="700" fill="#ffffff">MCP server</text>
+<text x="52" y="516" text-anchor="start" font-size="14.5" font-weight="400" fill="#e2eff8">API Gateway + Lambda</text>
+<text x="52" y="537" text-anchor="start" font-size="14.5" font-weight="400" fill="#ffffff">4 business tools + sidebar</text>
+</g>
+<g>
+<rect x="365" y="459" width="230" height="94" rx="10" fill="#ffffff" stroke="#cad8e5"/>
+<g transform="translate(379 472) scale(0.9167)">
+<path d="M4 10h16v12H4ZM7 10V7a5 5 0 0 1 10 0v3M12 15v2" stroke="#00705e" stroke-width="1.85" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="409" y="489" text-anchor="start" font-size="15.5" font-weight="700" fill="#112f32">Orders REST API</text>
+<text x="379" y="516" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">API Gateway + Lambda</text>
+<text x="379" y="537" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">Checks order access</text>
+</g>
+<g>
+<rect x="692" y="459" width="230" height="94" rx="10" fill="#ffffff" stroke="#cad8e5"/>
+<g transform="translate(706 472) scale(0.9167)">
+<path d="M3 6a9 4 0 1 0 18 0 9 4 0 1 0-18 0v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0" stroke="#00705e" stroke-width="1.85" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="736" y="489" text-anchor="start" font-size="17" font-weight="700" fill="#112f32">DynamoDB</text>
+<text x="706" y="516" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">Orders and refunds</text>
+<text x="706" y="537" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">Atomic approval writes</text>
+</g>
+<path d="M269.5 506 L363.5 506" stroke="#00705e" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(363.5 506) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<text x="316.5" y="496" text-anchor="middle" font-size="13.5" font-weight="700" fill="#00705e">SigV4</text>
+<text x="316.5" y="528" text-anchor="middle" font-size="13.5" font-weight="600" fill="#435e75">User identity</text>
+<path d="M596.5 506 L690.5 506" stroke="#00705e" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(690.5 506) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<text x="643.5" y="496" text-anchor="middle" font-size="12.8" font-weight="700" fill="#00705e">Read / write</text>
+<text x="26" y="607" text-anchor="start" font-size="16" font-weight="500" fill="#112f32">Chat requests and the sidebar use the same OAuth connection. The Orders REST API checks access.</text>
+</g>
+</svg>

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="806" viewBox="0 0 960 806" role="img" aria-labelledby="title description">
+<title id="title">Customer Order Management · How the web assistant calls a tool</title>
+<desc id="description">Each message starts a job. The first job creates a session with the saved Bedrock agent by agent_id. Its definition contains the model, three skills, response schema and IAM role. Follow-ups reuse the same Bedrock session until New chat, sign-out or expiry. The web assistant uses Bedrock and authenticated MCP to call the Orders REST API. Review order ORD-1099. Representative · 403 Forbidden     /     Manager · 200 OK.</desc>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="960" height="806" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e" stroke="none"/>
+<text x="42" y="36" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">ORDERS  /  WEB ASSISTANT</text>
+<text x="933" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#435e75">AWS   ·   us-east-1</text>
+<text x="24" y="75" text-anchor="start" font-size="30" font-weight="700" fill="#112f32">How the web assistant calls a tool</text>
+<text x="25" y="104" text-anchor="start" font-size="16" font-weight="400" fill="#435e75">Review order ORD-1099   ·   The worker uses agent_id to start a session with the saved agent.</text>
+<rect x="22" y="127" width="168" height="60" rx="8" fill="#073e39" stroke="none"/>
+<text x="106" y="152" text-anchor="middle" font-size="16.5" font-weight="700" fill="#ffffff">Web app</text>
+<text x="106" y="173" text-anchor="middle" font-size="14" font-weight="400" fill="#deeff4">Browser + Lambda</text>
+<path d="M106 187V648" stroke="#cad8e5" stroke-width="1.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="209" y="127" width="168" height="60" rx="8" fill="#f1f5f9" stroke="none"/>
+<text x="293" y="152" text-anchor="middle" font-size="16.5" font-weight="700" fill="#112f32">Worker</text>
+<text x="293" y="173" text-anchor="middle" font-size="14" font-weight="400" fill="#435e75">AWS Lambda</text>
+<path d="M293 187V648" stroke="#cad8e5" stroke-width="1.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="396" y="127" width="168" height="60" rx="8" fill="#f1f5f9" stroke="none"/>
+<text x="480" y="152" text-anchor="middle" font-size="16.5" font-weight="700" fill="#112f32">Bedrock</text>
+<text x="480" y="173" text-anchor="middle" font-size="14" font-weight="400" fill="#435e75">Saved agent</text>
+<path d="M480 187V648" stroke="#cad8e5" stroke-width="1.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="583" y="127" width="168" height="60" rx="8" fill="#f1f5f9" stroke="none"/>
+<text x="667" y="152" text-anchor="middle" font-size="16.5" font-weight="700" fill="#112f32">MCP server</text>
+<text x="667" y="173" text-anchor="middle" font-size="14" font-weight="400" fill="#435e75">Gateway + Lambda</text>
+<path d="M667 187V648" stroke="#cad8e5" stroke-width="1.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="770" y="127" width="168" height="60" rx="8" fill="#f1f5f9" stroke="none"/>
+<text x="854" y="152" text-anchor="middle" font-size="15.5" font-weight="700" fill="#112f32">Orders REST API</text>
+<text x="854" y="173" text-anchor="middle" font-size="14" font-weight="400" fill="#435e75">Record access</text>
+<path d="M854 187V648" stroke="#cad8e5" stroke-width="1.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M107 220 L292 220" stroke="#2456b5" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(292 220) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<text x="199.5" y="213" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2456b5">Start first job</text>
+<path d="M294 254 L479 254" stroke="#2456b5" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(479 254) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<text x="386.5" y="247" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2456b5">Create session · SigV4</text>
+<path d="M479 288 L294 288" stroke="#00705e" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<path transform="translate(294 288) rotate(180)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<text x="386.5" y="281" text-anchor="middle" font-size="14.5" font-weight="600" fill="#00705e">Plan a tool call</text>
+<rect x="30" y="300" width="900" height="29" rx="5" fill="#f1f5f9" stroke="none"/>
+<text x="480" y="320" text-anchor="middle" font-size="14.5" font-weight="600" fill="#435e75">The worker validates the session, tool and arguments. Only MCP receives the user’s token from the worker.</text>
+<path d="M294 356 L666 356" stroke="#6d3bae" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(666 356) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#6d3bae"/>
+<rect x="350.1" y="333" width="259.79999999999995" height="18" rx="0" fill="#ffffff" stroke="none"/>
+<text x="480" y="349" text-anchor="middle" font-size="14.5" font-weight="600" fill="#6d3bae">get_order  ·  User access token</text>
+<path d="M668 390 L853 390" stroke="#2456b5" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(853 390) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<text x="760.5" y="383" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2456b5">SigV4 + user identity</text>
+<rect x="30" y="402" width="900" height="29" rx="5" fill="#f1f5f9" stroke="none"/>
+<text x="480" y="422" text-anchor="middle" font-size="14.5" font-weight="600" fill="#435e75">The Orders REST API checks the tenant and the user’s order assignment in DynamoDB.</text>
+<path d="M853 458 L668 458" stroke="#00705e" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<path transform="translate(668 458) rotate(180)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<text x="760.5" y="451" text-anchor="middle" font-size="14.5" font-weight="600" fill="#00705e">Order or denial</text>
+<path d="M666 492 L294 492" stroke="#00705e" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<path transform="translate(294 492) rotate(180)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<rect x="385.2" y="469" width="189.6" height="18" rx="0" fill="#ffffff" stroke="none"/>
+<text x="480" y="485" text-anchor="middle" font-size="14.5" font-weight="600" fill="#00705e">Return the tool result</text>
+<path d="M294 526 L479 526" stroke="#2456b5" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(479 526) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<text x="386.5" y="519" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2456b5">Send result only</text>
+<path d="M479 560 L294 560" stroke="#00705e" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<path transform="translate(294 560) rotate(180)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<text x="386.5" y="553" text-anchor="middle" font-size="14.5" font-weight="600" fill="#00705e">Return answer</text>
+<rect x="30" y="572" width="900" height="29" rx="5" fill="#f1f5f9" stroke="none"/>
+<text x="480" y="592" text-anchor="middle" font-size="14.5" font-weight="600" fill="#435e75">The worker saves the answer and trace in DynamoDB. Only the original web session can retrieve them.</text>
+<path d="M292 628 L107 628" stroke="#00705e" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<path transform="translate(107 628) rotate(180)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<text x="199.5" y="621" text-anchor="middle" font-size="14.5" font-weight="600" fill="#00705e">Read saved result</text>
+<rect x="22" y="648" width="916" height="55" rx="10" fill="#e5f5ef" stroke="none"/>
+<text x="42" y="681" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">FIRST ANSWER</text>
+<text x="916" y="682" text-anchor="end" font-size="17" font-weight="700" fill="#00705e">Representative · 403 Forbidden     /     Manager · 200 OK</text>
+<path d="M106 703V784M293 703V784M480 703V784" stroke="#cad8e5" stroke-width="1.4" fill="none"/>
+<path d="M107 737 L292 737" stroke="#2456b5" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(292 737) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<text x="199.5" y="730" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2456b5">Start follow-up job</text>
+<path d="M294 771 L479 771" stroke="#2456b5" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(479 771) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<text x="386.5" y="764" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2456b5">Reuse session · SigV4</text>
+<rect x="515" y="718" width="423" height="66" rx="9" fill="#f1f5f9"/>
+<text x="535" y="744" font-size="15.5" font-weight="700" fill="#112f32">New chat</text>
+<text x="535" y="766" font-size="14.5" fill="#435e75">Ends this conversation and keeps you signed in.</text>
+</g>
+</svg>

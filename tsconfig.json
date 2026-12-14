@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "ES2024",
+    "module": "Node16",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["sidebar/*.mts", "services/**/*.ts", "infra/**/*.ts", "test/**/*.ts", "scripts/**/*.ts"]
+}

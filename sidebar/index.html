@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Customer Order Management</title>
+  <!-- styles -->
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="sync" viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6m-5 5a8 8 0 0 0 14 4l3-3m0 6v-6h-6"/></symbol>
+    <symbol id="find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M7 17 18 6M7 6h11v11"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+    <symbol id="box" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5Zm0 0 9 5 9-5m-9 5v10M7.5 4.5l9 5v4"/></symbol>
+    <symbol id="camera" viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="m15 10 7-4v12l-7-4Z"/></symbol>
+    <symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+    <symbol id="keyboard" viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 9h.2m3.2 0h.2m3.2 0h.2m3.2 0h.2m3.2 0h.2M5 12h.2m3.2 0h.2m3.2 0h.2m3.2 0h.2m3.2 0h.2M8 15h8"/></symbol>
+    <symbol id="lamp" viewBox="0 0 24 24"><path d="M5 21h9m-4-1-6-9 8-7 3 3M11 11l6-6 5 9-2 2ZM15 13a2 2 0 1 0 3 2"/></symbol>
+    <symbol id="speaker" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><circle cx="12" cy="14" r="4"/><path d="M12 6h.1"/></symbol>
+    <symbol id="dock" viewBox="0 0 24 24"><rect x="2" y="11" width="20" height="8" rx="2"/><path d="M6 15h3m4 0h1m4 0h.1M12 11V8q0-3 3-3h4"/></symbol>
+  </svg>
+  <header><div class="wrap bar">
+    <div class="brand"><!-- logo --><span>Customer Order Management</span></div>
+    <span id="role" hidden></span>
+  </div></header>
+  <main class="wrap">
+    <div class="heading">
+      <h1>Orders <span id="count"></span></h1>
+      <button id="refresh" disabled><svg class="icon" aria-hidden="true"><use href="#sync"/></svg>Refresh</button>
+    </div>
+    <div id="status" role="status">Loading your orders…</div>
+    <div id="workspace" hidden>
+      <section id="browse" aria-label="Order list">
+        <label class="search">
+          <svg class="icon" aria-hidden="true"><use href="#find"/></svg>
+          <input type="search" id="search" placeholder="Search by customer, item or order ID" aria-label="Search by customer, item or order ID" autocomplete="off">
+        </label>
+        <div role="group" aria-label="Filter by refund status" id="filters">
+          <button data-filter="all" aria-pressed="true">All orders</button>
+          <button data-filter="pending" aria-pressed="false">Pending refunds <span id="pending"></span></button>
+          <button data-filter="approved" aria-pressed="false">Approved</button>
+        </div>
+        <div id="orders"></div>
+        <div id="empty" hidden><p></p><button id="clear">Clear filters</button></div>
+        <div id="summary" aria-live="polite"></div>
+      </section>
+      <section id="detail" aria-label="Order details" tabindex="-1" hidden>
+        <button id="back"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>Orders</button>
+        <div id="facts"></div>
+        <button id="open-web"><span></span><svg class="icon" aria-hidden="true"><use href="#external"/></svg></button>
+        <p id="link-error" role="alert" hidden>Couldn’t open the web application. Try again or open it from your browser.</p>
+      </section>
+    </div>
+  </main>
+  <!-- app -->
+</body>
+</html>

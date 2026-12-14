@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="609" viewBox="0 0 960 609" role="img" aria-labelledby="title description">
+<title id="title">Customer Order Management · Where each request is checked</title>
+<desc id="description">Cognito issues a scoped access token for each user. The web application checks sessions for direct requests. Assistant, chat and sidebar calls use MCP with the connected user’s JWT. The Orders REST API verifies the Lambda role and SigV4 signature, then checks tenant, assignment and permissions. A refund requires manager confirmation in the web app.</desc>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="960" height="609" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e" stroke="none"/>
+<text x="42" y="36" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">ORDERS  /  AUTHORIZATION</text>
+<text x="933" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#435e75">AWS   ·   us-east-1</text>
+<text x="24" y="75" text-anchor="start" font-size="30" font-weight="700" fill="#112f32">Where each request is checked</text>
+<rect x="22" y="103" width="199" height="328" rx="11" fill="#f1f5f9" stroke="none"/>
+<g transform="translate(37 119) scale(0.9583)">
+<path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6ZM8 12l3 3 5-6" stroke="#00705e" stroke-width="1.85" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="37" y="170" text-anchor="start" font-size="18" font-weight="700" fill="#112f32">Sign-in</text>
+<text x="37" y="197" text-anchor="start" font-size="16" font-weight="700" fill="#00705e">Amazon Cognito</text>
+<text x="37" y="218" text-anchor="start" font-size="15" font-weight="400" fill="#435e75">OAuth 2.0 + PKCE</text>
+<path d="M37 232h169" stroke="#cad8e5" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="37" y="259" text-anchor="start" font-size="15.5" font-weight="700" fill="#112f32">Web application</text>
+<text x="37" y="281" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">The session holds</text>
+<text x="37" y="302" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">the access token.</text>
+<text x="37" y="344" text-anchor="start" font-size="15.5" font-weight="700" fill="#112f32">ChatGPT and Codex</text>
+<text x="37" y="366" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">The app connection</text>
+<text x="37" y="387" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">holds each user’s</text>
+<text x="37" y="408" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">scoped token.</text>
+<path d="M222 152 L259 152" stroke="#2456b5" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(259 152) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<rect x="261" y="103" width="438" height="98" rx="10" fill="#edf4fe" stroke="none"/>
+<text x="279" y="131" text-anchor="start" font-size="17" font-weight="700" fill="#2456b5">Direct request   ·   Web Lambda</text>
+<text x="279" y="156" text-anchor="start" font-size="15" font-weight="400" fill="#112f32">Checks session, origin, CSRF token and inputs.</text>
+<text x="279" y="179" text-anchor="start" font-size="15" font-weight="400" fill="#112f32">Signs the REST call with the web session identity.</text>
+<path d="M700 152 L737 152" stroke="#2456b5" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(737 152) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<path d="M222 267 L259 267" stroke="#6d3bae" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(259 267) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#6d3bae"/>
+<rect x="261" y="218" width="438" height="98" rx="10" fill="#f4effb" stroke="none"/>
+<text x="279" y="246" text-anchor="start" font-size="17" font-weight="700" fill="#6d3bae">Assistant and plugin   ·   API Gateway + MCP</text>
+<text x="279" y="271" text-anchor="start" font-size="15" font-weight="400" fill="#112f32">Verifies the user JWT, scope, client and group.</text>
+<text x="279" y="294" text-anchor="start" font-size="15" font-weight="400" fill="#112f32">Validates tool inputs and signs the REST request.</text>
+<path d="M700 267 L737 267" stroke="#6d3bae" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(737 267) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#6d3bae"/>
+<path d="M222 382 L259 382" stroke="#00705e" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(259 382) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<rect x="261" y="333" width="438" height="98" rx="10" fill="#e5f5ef" stroke="none"/>
+<text x="279" y="361" text-anchor="start" font-size="17" font-weight="700" fill="#00705e">ChatGPT sidebar   ·   API Gateway + MCP</text>
+<text x="279" y="386" text-anchor="start" font-size="15" font-weight="400" fill="#112f32">Checks the JWT and scope on each open_orders call.</text>
+<text x="279" y="409" text-anchor="start" font-size="15" font-weight="400" fill="#112f32">Signs GET /orders. The link carries only an order ID.</text>
+<path d="M700 382 L737 382" stroke="#00705e" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(737 382) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<rect x="739" y="103" width="199" height="328" rx="11" fill="#f1f5f9" stroke="none"/>
+<g transform="translate(754 119) scale(0.9583)">
+<path d="M4 10h16v12H4ZM7 10V7a5 5 0 0 1 10 0v3M12 15v2" stroke="#00705e" stroke-width="1.85" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="754" y="170" text-anchor="start" font-size="18" font-weight="700" fill="#112f32">Record access</text>
+<text x="754" y="197" text-anchor="start" font-size="16" font-weight="700" fill="#00705e">Orders REST API</text>
+<text x="754" y="218" text-anchor="start" font-size="15" font-weight="400" fill="#435e75">IAM + business rules</text>
+<path d="M754 232h169" stroke="#cad8e5" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="754" y="259" text-anchor="start" font-size="15.5" font-weight="700" fill="#112f32">Trusted caller</text>
+<text x="754" y="281" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">Checks SigV4 and</text>
+<text x="754" y="302" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">the Lambda role.</text>
+<text x="754" y="344" text-anchor="start" font-size="15.5" font-weight="700" fill="#112f32">Signed identity</text>
+<text x="754" y="366" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">Checks tenant, role</text>
+<text x="754" y="387" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">and assignment</text>
+<text x="754" y="408" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">for each order.</text>
+<rect x="22" y="450" width="916" height="134" rx="12" fill="#e5f5ef" stroke="none"/>
+<text x="41" y="480" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">SAME REQUEST, DIFFERENT PERMISSIONS</text>
+<text x="918" y="480" text-anchor="end" font-size="16" font-weight="700" fill="#00705e">GET /orders/ORD-1099</text>
+<text x="41" y="510" text-anchor="start" font-size="16" font-weight="700" fill="#112f32">Representative</text>
+<text x="41" y="539" text-anchor="start" font-size="24" font-weight="700" fill="#a03310">403 Forbidden</text>
+<text x="41" y="563" text-anchor="start" font-size="15" font-weight="400" fill="#435e75">Order outside the representative’s assignments</text>
+<path d="M481 499v67" stroke="#b5cccf" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="499" y="510" text-anchor="start" font-size="16" font-weight="700" fill="#112f32">Manager</text>
+<text x="499" y="539" text-anchor="start" font-size="24" font-weight="700" fill="#00705e">200 OK</text>
+<text x="499" y="563" text-anchor="start" font-size="15" font-weight="400" fill="#435e75">Order assigned to this manager</text>
+</g>
+</svg>

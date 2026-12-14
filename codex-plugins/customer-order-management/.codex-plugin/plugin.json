@@ -1,0 +1,22 @@
+{
+  "name": "customer-order-management",
+  "version": "2.2.0",
+  "skills": "./skills/",
+  "apps": "./.app.json",
+  "author": {
+    "name": "Customer Order Management"
+  },
+  "description": "Check delivery status, review refund eligibility, and submit refund requests for orders you can access.",
+  "interface": {
+    "displayName": "Customer Order Management",
+    "shortDescription": "Track orders and refunds",
+    "longDescription": "Find orders by ID, check delivery details, and request a refund with a reason. Managers review pending requests and confirm approvals in the web app.",
+    "developerName": "Customer Order Management",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive"
+    ],
+    "logo": "./assets/favicon.svg",
+    "composerIcon": "./assets/favicon.svg"
+  }
+}

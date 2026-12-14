@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "customer_operations": {
+      "type": "http",
+      "url": "https://mcp.example.invalid/mcp",
+      "bearer_token_env_var": "MCP_ACCESS_TOKEN"
+    }
+  }
+}

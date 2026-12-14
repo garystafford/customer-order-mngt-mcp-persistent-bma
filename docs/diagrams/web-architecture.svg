@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="872" viewBox="0 0 960 872" role="img" aria-labelledby="title description">
+<title id="title">Customer Order Management · Web Application Architecture</title>
+<desc id="description">Cognito signs in the user. For manual actions, the web Lambda signs a direct request to the Orders REST API. The saved Bedrock agent holds the model, three bundled skills, response schema and IAM role. The worker starts a session by agent_id and reuses it for this chat. Each message starts a separate worker job. The worker calls MCP with the current user’s OAuth token and returns only the tool result to Bedrock. New chat ends the conversation and keeps the user signed in. An encrypted SQS message schedules cleanup at sign-in expiry. MCP signs a request to the same REST API. The API checks permissions for each user.</desc>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="960" height="872" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e" stroke="none"/>
+<text x="42" y="36" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">CUSTOMER ORDER MANAGEMENT</text>
+<text x="933" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#435e75">AWS   ·   us-east-1</text>
+<text x="24" y="75" text-anchor="start" font-size="30" font-weight="700" fill="#112f32">Web Application Architecture</text>
+<rect x="22" y="98" width="916" height="300" rx="15" fill="#f1f5f9" stroke="none"/>
+<text x="40" y="126" text-anchor="start" font-size="13" font-weight="700" fill="#435e75" letter-spacing="1.1">WEB APPLICATION  /  BEDROCK MANAGED AGENTS POWERED BY OPENAI</text>
+<rect x="22" y="434" width="916" height="288" rx="15" fill="#e5f5ef" stroke="none"/>
+<g>
+<rect x="38" y="142" width="230" height="94" rx="10" fill="#ffffff" stroke="#cad8e5"/>
+<g transform="translate(52 155) scale(0.9167)">
+<path d="M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM2 9h20M6 6h.1M10 6h.1" stroke="#2456b5" stroke-width="1.85" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="82" y="172" text-anchor="start" font-size="17" font-weight="700" fill="#112f32">Browser</text>
+<text x="52" y="199" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">HTTPS via CloudFront</text>
+<text x="52" y="220" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">Secure session cookie</text>
+</g>
+<g>
+<rect x="365" y="142" width="230" height="94" rx="10" fill="#ffffff" stroke="#cad8e5"/>
+<g transform="translate(379 155) scale(0.9167)">
+<path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6ZM8 12l3 3 5-6" stroke="#6d3bae" stroke-width="1.85" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="409" y="172" text-anchor="start" font-size="17" font-weight="700" fill="#112f32">Amazon Cognito</text>
+<text x="379" y="199" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">OAuth 2.0 authorization</text>
+<text x="379" y="220" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">code with PKCE</text>
+</g>
+<path d="M269.5 189 L363.5 189" stroke="#6d3bae" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(363.5 189) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#6d3bae"/>
+<path transform="translate(269.5 189) rotate(180)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#6d3bae"/>
+<text x="316.5" y="179" text-anchor="middle" font-size="13.5" font-weight="700" fill="#6d3bae">Sign in</text>
+<text x="316.5" y="211" text-anchor="middle" font-size="13.5" font-weight="600" fill="#435e75">Redirects</text>
+<rect x="692" y="125" width="230" height="129" rx="10" fill="#e3ebf3" stroke="none"/>
+<text x="707" y="149" text-anchor="start" font-size="13" font-weight="700" fill="#435e75" letter-spacing="1.1">WEB APP STORAGE</text>
+<g transform="translate(706 163) scale(0.7917)">
+<path d="M3 5h18l-2 16H5ZM7 9a5 5 0 0 0 10 0" stroke="#2456b5" stroke-width="1.85" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="733" y="179" text-anchor="start" font-size="15.5" font-weight="700" fill="#112f32">Private S3 bucket</text>
+<text x="733" y="198" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">UI after sign-in</text>
+<g transform="translate(706 211) scale(0.7917)">
+<path d="M3 6a9 4 0 1 0 18 0 9 4 0 1 0-18 0v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0" stroke="#2456b5" stroke-width="1.85" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="733" y="226" text-anchor="start" font-size="15.5" font-weight="700" fill="#112f32">DynamoDB</text>
+<text x="733" y="245" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">Session IDs and jobs</text>
+<g>
+<rect x="38" y="285" width="230" height="94" rx="10" fill="#ffffff" stroke="#cad8e5"/>
+<g transform="translate(52 298) scale(0.9167)">
+<path d="M5 3h5l8 17h4M3 20h3l6-12M21 20l1-3" stroke="#2456b5" stroke-width="1.85" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="82" y="315" text-anchor="start" font-size="17" font-weight="700" fill="#112f32">Web Lambda</text>
+<text x="52" y="342" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">Checks the session</text>
+<text x="52" y="363" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">and CSRF token</text>
+</g>
+<g>
+<rect x="365" y="285" width="230" height="94" rx="10" fill="#ffffff" stroke="#cad8e5"/>
+<g transform="translate(379 298) scale(0.9167)">
+<path d="M5 3h5l8 17h4M3 20h3l6-12M21 20l1-3" stroke="#2456b5" stroke-width="1.85" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="409" y="315" text-anchor="start" font-size="17" font-weight="700" fill="#112f32">Worker Lambda</text>
+<text x="379" y="342" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">Starts session by agent_id</text>
+<text x="379" y="363" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">Validates tool requests</text>
+</g>
+<g>
+<rect x="692" y="285" width="230" height="94" rx="10" fill="#ffffff" stroke="#cad8e5"/>
+<g transform="translate(706 298) scale(0.9167)">
+<path d="M12 1 2 6.5V17l10 6 10-6V6.5ZM2 6.5l10 6 10-6M12 12.5V23M7 4l10 5.5v5" stroke="#2456b5" stroke-width="1.85" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="736" y="315" text-anchor="start" font-size="17" font-weight="700" fill="#112f32">Amazon Bedrock</text>
+<text x="706" y="342" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">Saved agent · three skills</text>
+<text x="706" y="363" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">Model, schema and IAM role</text>
+</g>
+<path d="M153 237 L153 284" stroke="#2456b5" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(153 284) rotate(90)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<text x="165" y="266" text-anchor="start" font-size="14" font-weight="700" fill="#2456b5">API Gateway</text>
+<path d="M269.5 332 L363.5 332" stroke="#2456b5" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(363.5 332) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<text x="316.5" y="322" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2456b5">Assistant</text>
+<text x="316.5" y="354" text-anchor="middle" font-size="13.5" font-weight="600" fill="#435e75">1 job / turn</text>
+<path d="M596.5 332 L690.5 332" stroke="#2456b5" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(690.5 332) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<path transform="translate(596.5 332) rotate(180)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<text x="643.5" y="322" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2456b5">SigV4</text>
+<text x="643.5" y="354" text-anchor="middle" font-size="13.5" font-weight="600" fill="#435e75">Tool plan</text>
+<text x="920" y="421" text-anchor="end" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">PROTECTED SERVICES</text>
+<path d="M480 380 L480 450" stroke="#6d3bae" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(480 450) rotate(90)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#6d3bae"/>
+<text x="493" y="407" text-anchor="start" font-size="14" font-weight="700" fill="#6d3bae">POST /mcp</text>
+<text x="493" y="426" text-anchor="start" font-size="14" font-weight="500" fill="#6d3bae">Current user’s access token</text>
+<path d="M106 380 V637 Q106 653 122 653 H363" stroke="#2456b5" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(363 653) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<text x="122" y="479" text-anchor="start" font-size="13" font-weight="700" fill="#2456b5" letter-spacing="1.1">DIRECT REQUEST</text>
+<text x="122" y="505" text-anchor="start" font-size="16" font-weight="700" fill="#112f32">Web Lambda calls REST</text>
+<text x="122" y="528" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">No MCP or inference</text>
+<text x="231" y="643" text-anchor="middle" font-size="14" font-weight="700" fill="#2456b5">SigV4 + user identity</text>
+<text x="692" y="479" text-anchor="start" font-size="13" font-weight="700" fill="#6d3bae" letter-spacing="1.1">ASSISTANT REQUEST</text>
+<text x="692" y="505" text-anchor="start" font-size="16" font-weight="700" fill="#112f32">Worker calls MCP</text>
+<text x="692" y="528" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">MCP calls REST</text>
+<path d="M480 547 L480 604" stroke="#00705e" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(480 604) rotate(90)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<text x="493" y="581" text-anchor="start" font-size="14" font-weight="700" fill="#00705e">SigV4 + user identity</text>
+<g transform="translate(327 -7)">
+<g>
+<rect x="38" y="459" width="230" height="94" rx="10" fill="#073e39" stroke="#073e39"/>
+<g transform="translate(52 472) scale(0.9167)">
+<path d="M7 3H3v18h4M17 3h4v18h-4M8 12h.1m3.9 0h.1m3.9 0h.1" stroke="#bdeaf3" stroke-width="1.85" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="82" y="489" text-anchor="start" font-size="17" font-weight="700" fill="#ffffff">MCP server</text>
+<text x="52" y="516" text-anchor="start" font-size="14.5" font-weight="400" fill="#e2eff8">API Gateway + Lambda</text>
+<text x="52" y="537" text-anchor="start" font-size="14.5" font-weight="400" fill="#ffffff">Four order and refund tools</text>
+</g>
+</g>
+<g transform="translate(0 147)">
+<g>
+<rect x="365" y="459" width="230" height="94" rx="10" fill="#ffffff" stroke="#cad8e5"/>
+<g transform="translate(379 472) scale(0.9167)">
+<path d="M4 10h16v12H4ZM7 10V7a5 5 0 0 1 10 0v3M12 15v2" stroke="#00705e" stroke-width="1.85" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="409" y="489" text-anchor="start" font-size="15.5" font-weight="700" fill="#112f32">Orders REST API</text>
+<text x="379" y="516" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">API Gateway + Lambda</text>
+<text x="379" y="537" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">Checks order access</text>
+</g>
+</g>
+<g transform="translate(0 147)">
+<g>
+<rect x="692" y="459" width="230" height="94" rx="10" fill="#ffffff" stroke="#cad8e5"/>
+<g transform="translate(706 472) scale(0.9167)">
+<path d="M3 6a9 4 0 1 0 18 0 9 4 0 1 0-18 0v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0" stroke="#00705e" stroke-width="1.85" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="736" y="489" text-anchor="start" font-size="17" font-weight="700" fill="#112f32">DynamoDB</text>
+<text x="706" y="516" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">Orders and refunds</text>
+<text x="706" y="537" text-anchor="start" font-size="14.5" font-weight="400" fill="#435e75">Atomic approval writes</text>
+</g>
+</g>
+<path d="M596.5 653 L690.5 653" stroke="#00705e" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(690.5 653) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<text x="643.5" y="643" text-anchor="middle" font-size="13" font-weight="700" fill="#00705e">Read / write</text>
+<rect x="22" y="739" width="916" height="77" rx="13" fill="#f1f5f9"/>
+<path d="M320 753V802M636 753V802" stroke="#cad8e5" stroke-width="1.2"/>
+<g stroke="#00705e" stroke-width="1.85" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M43 760h17a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H49l-6 5v-5h-1a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2ZM45 767h.1m5.9 0h.1m5.9 0h.1"/>
+<path d="M347 760l-7 7 7 7m-7-7h13a8 8 0 0 1 8 8v3"/>
+<path d="M667 759a10 10 0 1 0 0 20 10 10 0 1 0 0-20Zm0 5v10m-5-5h10"/>
+</g>
+<text x="72" y="774" font-size="16" font-weight="700" fill="#112f32">First message</text>
+<text x="40" y="796" font-size="14.5" fill="#435e75">Start a session with the saved agent.</text>
+<text x="371" y="774" font-size="16" font-weight="700" fill="#112f32">Follow-up</text>
+<text x="340" y="796" font-size="14.5" fill="#435e75">Reuse the session for the next job.</text>
+<text x="687" y="774" font-size="16" font-weight="700" fill="#112f32">New chat</text>
+<text x="656" y="796" font-size="14.5" fill="#435e75">Clear context and stay signed in.</text>
+<text x="26" y="849" text-anchor="start" font-size="16" font-weight="500" fill="#112f32">When sign-in expires, a delayed Amazon SQS message tells the worker to delete the Bedrock session.</text>
+</g>
+</svg>

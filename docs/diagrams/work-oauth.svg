@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="796" viewBox="0 0 960 796" role="img" aria-labelledby="title description">
+<title id="title">Customer Order Management · ChatGPT Work · Chat request</title>
+<desc id="description">In a ChatGPT Work conversation, the review-order skill guides a model request to get_order. The plugin references the registered Customer Operations app in .app.json. Each user connects their own account. Review order ORD-1099. Representative · 403 Forbidden     /     Manager · 200 OK.</desc>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="960" height="796" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e" stroke="none"/>
+<text x="42" y="36" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">ORDERS  /  CHATGPT WORK  /  OAUTH 2.0</text>
+<text x="933" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#435e75">AWS   ·   us-east-1</text>
+<text x="24" y="75" text-anchor="start" font-size="30" font-weight="700" fill="#112f32">ChatGPT Work · Chat request</text>
+<text x="25" y="104" text-anchor="start" font-size="16" font-weight="400" fill="#435e75">Review order ORD-1099   ·   The plugin uses its registered app for OAuth 2.0 with PKCE.</text>
+<rect x="22" y="127" width="168" height="60" rx="8" fill="#073e39" stroke="none"/>
+<text x="106" y="152" text-anchor="middle" font-size="16.5" font-weight="700" fill="#ffffff">User</text>
+<text x="106" y="173" text-anchor="middle" font-size="14" font-weight="400" fill="#deeff4">Browser</text>
+<path d="M106 187V709" stroke="#cad8e5" stroke-width="1.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="209" y="127" width="168" height="60" rx="8" fill="#f1f5f9" stroke="none"/>
+<text x="293" y="152" text-anchor="middle" font-size="16.5" font-weight="700" fill="#112f32">ChatGPT Work</text>
+<text x="293" y="173" text-anchor="middle" font-size="14" font-weight="400" fill="#435e75">Customer Operations</text>
+<path d="M293 187V709" stroke="#cad8e5" stroke-width="1.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="396" y="127" width="168" height="60" rx="8" fill="#f1f5f9" stroke="none"/>
+<text x="480" y="152" text-anchor="middle" font-size="16.5" font-weight="700" fill="#112f32">Cognito</text>
+<text x="480" y="173" text-anchor="middle" font-size="14" font-weight="400" fill="#435e75">OAuth server</text>
+<path d="M480 187V709" stroke="#cad8e5" stroke-width="1.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="583" y="127" width="168" height="60" rx="8" fill="#f1f5f9" stroke="none"/>
+<text x="667" y="152" text-anchor="middle" font-size="16.5" font-weight="700" fill="#112f32">MCP server</text>
+<text x="667" y="173" text-anchor="middle" font-size="14" font-weight="400" fill="#435e75">Gateway + Lambda</text>
+<path d="M667 187V709" stroke="#cad8e5" stroke-width="1.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="770" y="127" width="168" height="60" rx="8" fill="#f1f5f9" stroke="none"/>
+<text x="854" y="152" text-anchor="middle" font-size="15.5" font-weight="700" fill="#112f32">Orders REST API</text>
+<text x="854" y="173" text-anchor="middle" font-size="14" font-weight="400" fill="#435e75">Record access</text>
+<path d="M854 187V709" stroke="#cad8e5" stroke-width="1.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M107 220 L292 220" stroke="#2456b5" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(292 220) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<text x="199.5" y="213" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2456b5">Connect account</text>
+<path d="M294 254 L666 254" stroke="#2456b5" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(666 254) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<rect x="322.8" y="231" width="314.4" height="18" rx="0" fill="#ffffff" stroke="none"/>
+<text x="480" y="247" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2456b5">Discover the resource and OAuth issuer</text>
+<path d="M294 288 L479 288" stroke="#6d3bae" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(479 288) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#6d3bae"/>
+<text x="386.5" y="281" text-anchor="middle" font-size="14.5" font-weight="600" fill="#6d3bae">PKCE challenge</text>
+<path d="M107 322 L479 322" stroke="#6d3bae" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(479 322) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#6d3bae"/>
+<rect x="178.7" y="299" width="228.6" height="18" rx="0" fill="#ffffff" stroke="none"/>
+<text x="293" y="315" text-anchor="middle" font-size="14.5" font-weight="600" fill="#6d3bae">Sign in with Cognito</text>
+<path d="M479 356 L294 356" stroke="#00705e" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<path transform="translate(294 356) rotate(180)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<text x="386.5" y="349" text-anchor="middle" font-size="14.5" font-weight="600" fill="#00705e">Authorization code</text>
+<rect x="30" y="368" width="900" height="29" rx="5" fill="#f1f5f9" stroke="none"/>
+<text x="480" y="388" text-anchor="middle" font-size="14.5" font-weight="600" fill="#435e75">Cognito returns the code through the app’s registered HTTPS callback.</text>
+<path d="M294 424 L479 424" stroke="#6d3bae" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(479 424) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#6d3bae"/>
+<text x="386.5" y="417" text-anchor="middle" font-size="14.5" font-weight="600" fill="#6d3bae">Code + PKCE verifier</text>
+<path d="M479 458 L294 458" stroke="#00705e" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<path transform="translate(294 458) rotate(180)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<text x="386.5" y="451" text-anchor="middle" font-size="14.5" font-weight="600" fill="#00705e">User’s MCP token</text>
+<path d="M107 492 L292 492" stroke="#2456b5" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(292 492) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<text x="199.5" y="485" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2456b5">Review ORD-1099</text>
+<path d="M294 526 L666 526" stroke="#6d3bae" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(666 526) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#6d3bae"/>
+<rect x="350.1" y="503" width="259.8" height="18" rx="0" fill="#ffffff" stroke="none"/>
+<text x="480" y="519" text-anchor="middle" font-size="14.5" font-weight="600" fill="#6d3bae">get_order  ·  User access token</text>
+<rect x="30" y="538" width="900" height="29" rx="5" fill="#f1f5f9" stroke="none"/>
+<text x="480" y="558" text-anchor="middle" font-size="14.5" font-weight="600" fill="#435e75">API Gateway checks the token and scope. The MCP Lambda checks the client, group and tool arguments.</text>
+<path d="M668 594 L853 594" stroke="#6d3bae" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(853 594) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#6d3bae"/>
+<text x="760.5" y="587" text-anchor="middle" font-size="14.5" font-weight="600" fill="#6d3bae">SigV4 + user identity</text>
+<path d="M853 628 L668 628" stroke="#00705e" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<path transform="translate(668 628) rotate(180)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<text x="760.5" y="621" text-anchor="middle" font-size="14.5" font-weight="600" fill="#00705e">Order or denial</text>
+<path d="M666 662 L294 662" stroke="#00705e" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<path transform="translate(294 662) rotate(180)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<rect x="385.2" y="639" width="189.6" height="18" rx="0" fill="#ffffff" stroke="none"/>
+<text x="480" y="655" text-anchor="middle" font-size="14.5" font-weight="600" fill="#00705e">Return the tool result</text>
+<path d="M292 696 L107 696" stroke="#00705e" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<path transform="translate(107 696) rotate(180)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<text x="199.5" y="689" text-anchor="middle" font-size="14.5" font-weight="600" fill="#00705e">Summarize result</text>
+<rect x="22" y="716" width="916" height="55" rx="10" fill="#e5f5ef" stroke="none"/>
+<text x="42" y="749" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">EXPECTED RESULT</text>
+<text x="916" y="750" text-anchor="end" font-size="17" font-weight="700" fill="#00705e">Representative · 403 Forbidden     /     Manager · 200 OK</text>
+</g>
+</svg>
