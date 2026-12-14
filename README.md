@@ -8,6 +8,13 @@ The web assistant uses one [saved agent](#saved-agent) in Amazon Bedrock Managed
 
 ## Initial setup
 
+Clone the [GitHub repository](https://github.com/garystafford/customer-order-mngt-mcp-persistent-bma) and open the project directory.
+
+```sh
+git clone https://github.com/garystafford/customer-order-mngt-mcp-persistent-bma.git
+cd customer-order-mngt-mcp-persistent-bma
+```
+
 Use Node.js 24, npm and Python 3.8 or later. Run the local checks before connecting an AWS account.
 
 ```sh

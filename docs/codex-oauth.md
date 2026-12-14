@@ -49,7 +49,7 @@ Return to the workspace to finish creating the app and authorize a Cognito user.
 
 ## Rebuild
 
-The repository contains the source for the shared plugin. Build the installable ZIP after registering **Customer Operations** in your workspace. Replace the placeholder with the app ID from that registration.
+The [GitHub repository](https://github.com/garystafford/customer-order-mngt-mcp-persistent-bma) contains the [source for the shared plugin](../codex-plugins/customer-order-management). Build the installable ZIP after registering **Customer Operations** in your workspace. Replace the placeholder with the app ID from that registration.
 
 ```sh
 APP_ID='asdk_app_REPLACE_ME'

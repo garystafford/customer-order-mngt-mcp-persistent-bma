@@ -2,7 +2,7 @@
 
 First deploy the identity stack to obtain the URL of your MCP server. Then build the worker for that URL and deploy all three stacks. The web app works independently of the [ChatGPT and Codex plugin](codex-oauth.md).
 
-Run the commands from the project root. Use Node.js 24, npm, Python 3.8 or later and AWS CLI v2. The CDK CLI is a project dependency.
+Follow the [initial setup instructions](../README.md#initial-setup) to clone the [GitHub repository](https://github.com/garystafford/customer-order-mngt-mcp-persistent-bma). Run the commands from the project root. Use Node.js 24, npm, Python 3.8 or later and AWS CLI v2. The CDK CLI is a project dependency.
 
 ## Check the source locally
 
