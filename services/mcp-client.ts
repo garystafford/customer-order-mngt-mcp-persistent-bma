@@ -5,7 +5,7 @@ import type { Session } from './web';
 const noSession = () => new ManagedAgentError('dispatch', 'auth_required', 401);
 const unavailable = () => new ManagedAgentError('dispatch', 'mcp_unavailable', 502);
 
-// Only the agent worker imports this client. Its configured resource is checked against the plugin.
+// Only the agent worker imports this client. Its configured resource is checked against config/mcp.json.
 export async function callMcpTool(
   resource: string, session: Session, name: string, args: Record<string, unknown> = {},
 ): Promise<OrderResult> {

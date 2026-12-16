@@ -210,7 +210,7 @@
 <!-- diagrams:start -->
 <template id="av-web-architecture"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="872" viewBox="0 0 960 872" role="img" aria-labelledby="title description">
 <title id="title">Customer Order Management · Web Application Architecture</title>
-<desc id="description">Cognito signs in the user. For manual actions, the web Lambda signs a direct request to the Orders REST API. The saved Bedrock agent holds the model, three bundled skills, response schema and IAM role. The worker starts a session by agent_id and reuses it for this chat. Each message starts a separate worker job. The worker calls MCP with the current user’s OAuth token and returns only the tool result to Bedrock. New chat ends the conversation and keeps the user signed in. An encrypted SQS message schedules cleanup at sign-in expiry. MCP signs a request to the same REST API. The API checks permissions for each user.</desc>
+<desc id="description">Cognito signs in the user. For manual actions, the web Lambda signs a direct request to the Orders REST API. The saved Bedrock agent holds the model, instructions from the three shared skills, response schema and IAM role. The worker starts a session by agent_id and reuses it for this chat. Each message starts a separate worker job. The worker calls MCP with the current user’s OAuth token and returns only the tool result to Bedrock. New chat ends the conversation and keeps the user signed in. An encrypted SQS message schedules cleanup at sign-in expiry. MCP signs a request to the same REST API. The API checks permissions for each user.</desc>
 <g font-family="Arial, Helvetica, sans-serif">
 <rect x="0" y="0" width="960" height="872" rx="0" fill="#ffffff" stroke="none"/>
 <rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e" stroke="none"/>
@@ -501,7 +501,7 @@
 </svg></template>
 <template id="av-work-architecture"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="630" viewBox="0 0 960 630" role="img" aria-labelledby="title description">
 <title id="title">Customer Order Management · Plugin architecture · ChatGPT Work</title>
-<desc id="description">ChatGPT Work and Codex use the same Customer Order Management plugin. In ChatGPT Work a chat request invokes a business tool. The read-only sidebar uses an app-only launcher. Both use the same connection. The plugin uses the app ID in .app.json to select the registered Customer Operations app. Cognito issues a scoped MCP token for each signed-in user. MCP verifies the user and signs a request to the Orders REST API, which checks access in DynamoDB.</desc>
+<desc id="description">In ChatGPT Work, the workspace plugin guides a chat request to a business tool. The read-only sidebar uses an app-only launcher. Both use the same connection. The plugin uses the app ID in .app.json to select the registered Customer Operations app. Cognito issues a scoped MCP token for each signed-in user. MCP verifies the user and signs a request to the Orders REST API, which checks access in DynamoDB.</desc>
 <g font-family="Arial, Helvetica, sans-serif">
 <rect x="0" y="0" width="960" height="630" rx="0" fill="#ffffff" stroke="none"/>
 <rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e" stroke="none"/>
@@ -509,7 +509,7 @@
 <text x="933" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#435e75">AWS   ·   us-east-1</text>
 <text x="24" y="75" text-anchor="start" font-size="30" font-weight="700" fill="#112f32">Plugin architecture · ChatGPT Work</text>
 <rect x="22" y="98" width="916" height="300" rx="15" fill="#f1f5f9" stroke="none"/>
-<text x="40" y="126" text-anchor="start" font-size="13" font-weight="700" fill="#435e75" letter-spacing="1.1">ONE PLUGIN FOR CHATGPT WORK AND CODEX  /  OAUTH 2.0 + PKCE</text>
+<text x="40" y="126" text-anchor="start" font-size="13" font-weight="700" fill="#435e75" letter-spacing="1.1">WORKSPACE CONNECTION  /  REGISTERED APP  /  OAUTH 2.0 + PKCE</text>
 <rect x="22" y="440" width="916" height="133" rx="15" fill="#e5f5ef" stroke="none"/>
 <g>
 <rect x="38" y="142" width="230" height="94" rx="10" fill="#ffffff" stroke="#cad8e5"/>
@@ -623,7 +623,7 @@
 <text x="42" y="36" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">ORDERS  /  CHATGPT WORK  /  OAUTH 2.0</text>
 <text x="933" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#435e75">AWS   ·   us-east-1</text>
 <text x="24" y="75" text-anchor="start" font-size="30" font-weight="700" fill="#112f32">ChatGPT Work · Chat request</text>
-<text x="25" y="104" text-anchor="start" font-size="16" font-weight="400" fill="#435e75">Review order ORD-1099   ·   The plugin uses its registered app for OAuth 2.0 with PKCE.</text>
+<text x="25" y="104" text-anchor="start" font-size="16" font-weight="400" fill="#435e75">Review order ORD-1099   ·   The workspace app uses OAuth 2.0 with PKCE.</text>
 <rect x="22" y="127" width="168" height="60" rx="8" fill="#073e39" stroke="none"/>
 <text x="106" y="152" text-anchor="middle" font-size="16.5" font-weight="700" fill="#ffffff">User</text>
 <text x="106" y="173" text-anchor="middle" font-size="14" font-weight="400" fill="#deeff4">Browser</text>
@@ -698,14 +698,14 @@
 </svg></template>
 <template id="av-work-sidebar"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="862" viewBox="0 0 960 862" role="img" aria-labelledby="title description">
 <title id="title">Customer Order Management · ChatGPT sidebar · Orders and refund review</title>
-<desc id="description">The ChatGPT global entrypoint opens Customer Order Management. Customer Operations retrieves the static HTML resource and calls open_orders with the signed-in user’s token. The MCP server signs GET /orders for the Orders REST API. The sandbox receives structured results. A link passes just an order ID to the web app, where the signed-in user must be authorized separately.</desc>
+<desc id="description">The ChatGPT Work sidebar opens Customer Order Management. The registered Customer Operations app retrieves the static HTML resource and calls open_orders with the signed-in user’s token. The MCP server signs GET /orders for the Orders REST API. The sandbox receives structured results. A link passes just an order ID to the web app, where the signed-in user must be authorized separately.</desc>
 <g font-family="Arial, Helvetica, sans-serif">
 <rect x="0" y="0" width="960" height="862" rx="0" fill="#ffffff" stroke="none"/>
 <rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e" stroke="none"/>
 <text x="42" y="36" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">ORDERS  /  CHATGPT WORK  /  MCP APPS</text>
 <text x="933" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#435e75">AWS   ·   us-east-1</text>
 <text x="24" y="75" text-anchor="start" font-size="30" font-weight="700" fill="#112f32">ChatGPT sidebar · Orders and refund review</text>
-<text x="25" y="104" text-anchor="start" font-size="16" font-weight="400" fill="#435e75">The global entrypoint opens a read-only dashboard using the connected user’s Cognito access token.</text>
+<text x="25" y="104" text-anchor="start" font-size="16" font-weight="400" fill="#435e75">The workspace app opens a read-only dashboard using the connected user’s Cognito access token.</text>
 <rect x="22" y="127" width="168" height="60" rx="8" fill="#073e39" stroke="none"/>
 <text x="106" y="152" text-anchor="middle" font-size="16.5" font-weight="700" fill="#ffffff">Sidebar UI</text>
 <text x="106" y="173" text-anchor="middle" font-size="14" font-weight="400" fill="#deeff4">Sandboxed frame</text>
@@ -777,16 +777,16 @@
 </g>
 </svg></template>
 <template id="av-codex-architecture"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="630" viewBox="0 0 960 630" role="img" aria-labelledby="title description">
-<title id="title">Customer Order Management · Plugin architecture · Codex</title>
-<desc id="description">ChatGPT Work and Codex use the same Customer Order Management plugin. This view shows Codex. The plugin uses the app ID in .app.json to select the registered Customer Operations app. Cognito issues a scoped MCP token for each signed-in user. MCP verifies the user and signs a request to the Orders REST API, which checks access in DynamoDB.</desc>
+<title id="title">Customer Order Management · Plugin architecture · Managed Codex</title>
+<desc id="description">In managed Codex, the workspace plugin references the registered Customer Operations app in .app.json. Cognito returns an authorization code to the app’s HTTPS callback. Cognito issues a scoped MCP token for each signed-in user. MCP verifies the user and signs a request to the Orders REST API, which checks access in DynamoDB.</desc>
 <g font-family="Arial, Helvetica, sans-serif">
 <rect x="0" y="0" width="960" height="630" rx="0" fill="#ffffff" stroke="none"/>
 <rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e" stroke="none"/>
 <text x="42" y="36" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">CUSTOMER ORDER MANAGEMENT</text>
 <text x="933" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#435e75">AWS   ·   us-east-1</text>
-<text x="24" y="75" text-anchor="start" font-size="30" font-weight="700" fill="#112f32">Plugin architecture · Codex</text>
+<text x="24" y="75" text-anchor="start" font-size="30" font-weight="700" fill="#112f32">Plugin architecture · Managed Codex</text>
 <rect x="22" y="98" width="916" height="300" rx="15" fill="#f1f5f9" stroke="none"/>
-<text x="40" y="126" text-anchor="start" font-size="13" font-weight="700" fill="#435e75" letter-spacing="1.1">ONE PLUGIN FOR CHATGPT WORK AND CODEX  /  OAUTH 2.0 + PKCE</text>
+<text x="40" y="126" text-anchor="start" font-size="13" font-weight="700" fill="#435e75" letter-spacing="1.1">WORKSPACE CONNECTION  /  REGISTERED APP  /  OAUTH 2.0 + PKCE</text>
 <rect x="22" y="440" width="916" height="133" rx="15" fill="#e5f5ef" stroke="none"/>
 <g>
 <rect x="38" y="142" width="230" height="94" rx="10" fill="#ffffff" stroke="#cad8e5"/>
@@ -891,21 +891,21 @@
 </g>
 </svg></template>
 <template id="av-codex-oauth"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="796" viewBox="0 0 960 796" role="img" aria-labelledby="title description">
-<title id="title">Customer Order Management · Codex sign-in and tool call</title>
-<desc id="description">Codex request sequence. The plugin references the registered Customer Operations app in .app.json. Each user connects their own account. Review order ORD-1099. Representative · 403 Forbidden     /     Manager · 200 OK.</desc>
+<title id="title">Customer Order Management · Managed Codex sign-in and tool call</title>
+<desc id="description">The managed Codex workspace plugin references the registered Customer Operations app in .app.json. Cognito sends the authorization code to the registered HTTPS callback. Each user connects their own account. Review order ORD-1099. Representative · 403 Forbidden     /     Manager · 200 OK.</desc>
 <g font-family="Arial, Helvetica, sans-serif">
 <rect x="0" y="0" width="960" height="796" rx="0" fill="#ffffff" stroke="none"/>
 <rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e" stroke="none"/>
-<text x="42" y="36" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">ORDERS  /  CODEX  /  OAUTH 2.0</text>
+<text x="42" y="36" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">ORDERS  /  MANAGED CODEX  /  OAUTH 2.0</text>
 <text x="933" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#435e75">AWS   ·   us-east-1</text>
-<text x="24" y="75" text-anchor="start" font-size="30" font-weight="700" fill="#112f32">Codex sign-in and tool call</text>
-<text x="25" y="104" text-anchor="start" font-size="16" font-weight="400" fill="#435e75">Review order ORD-1099   ·   The plugin uses its registered app for OAuth 2.0 with PKCE.</text>
+<text x="24" y="75" text-anchor="start" font-size="30" font-weight="700" fill="#112f32">Managed Codex sign-in and tool call</text>
+<text x="25" y="104" text-anchor="start" font-size="16" font-weight="400" fill="#435e75">Review order ORD-1099   ·   The workspace app uses OAuth 2.0 with PKCE.</text>
 <rect x="22" y="127" width="168" height="60" rx="8" fill="#073e39" stroke="none"/>
 <text x="106" y="152" text-anchor="middle" font-size="16.5" font-weight="700" fill="#ffffff">User</text>
 <text x="106" y="173" text-anchor="middle" font-size="14" font-weight="400" fill="#deeff4">Browser</text>
 <path d="M106 187V709" stroke="#cad8e5" stroke-width="1.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="209" y="127" width="168" height="60" rx="8" fill="#f1f5f9" stroke="none"/>
-<text x="293" y="152" text-anchor="middle" font-size="16.5" font-weight="700" fill="#112f32">Codex</text>
+<text x="293" y="152" text-anchor="middle" font-size="16.5" font-weight="700" fill="#112f32">Managed Codex</text>
 <text x="293" y="173" text-anchor="middle" font-size="14" font-weight="400" fill="#435e75">Customer Operations</text>
 <path d="M293 187V709" stroke="#cad8e5" stroke-width="1.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="396" y="127" width="168" height="60" rx="8" fill="#f1f5f9" stroke="none"/>
@@ -974,7 +974,7 @@
 </svg></template>
 <template id="av-authorization"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="609" viewBox="0 0 960 609" role="img" aria-labelledby="title description">
 <title id="title">Customer Order Management · Where each request is checked</title>
-<desc id="description">Cognito issues a scoped access token for each user. The web application checks sessions for direct requests. Assistant, chat and sidebar calls use MCP with the connected user’s JWT. The Orders REST API verifies the Lambda role and SigV4 signature, then checks tenant, assignment and permissions. A refund requires manager confirmation in the web app.</desc>
+<desc id="description">Cognito issues a scoped access token for each user. The web application checks sessions for direct requests. The web worker, the registered workspace app and local Codex each send the signed-in user’s access token directly to MCP. The ChatGPT sidebar calls open_orders with the connected employee’s token. The Orders REST API verifies the Lambda role and SigV4 signature, then checks tenant, assignment and permissions. Refund approval requires manager confirmation in the web app.</desc>
 <g font-family="Arial, Helvetica, sans-serif">
 <rect x="0" y="0" width="960" height="609" rx="0" fill="#ffffff" stroke="none"/>
 <rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e" stroke="none"/>
@@ -993,9 +993,9 @@
 <text x="37" y="281" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">The session holds</text>
 <text x="37" y="302" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">the access token.</text>
 <text x="37" y="344" text-anchor="start" font-size="15.5" font-weight="700" fill="#112f32">ChatGPT and Codex</text>
-<text x="37" y="366" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">The app connection</text>
-<text x="37" y="387" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">holds each user’s</text>
-<text x="37" y="408" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">scoped token.</text>
+<text x="37" y="366" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">The workspace app</text>
+<text x="37" y="387" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">or local Codex sends</text>
+<text x="37" y="408" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">the user’s token.</text>
 <path d="M222 152 L259 152" stroke="#2456b5" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
 <path transform="translate(259 152) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
 <rect x="261" y="103" width="438" height="98" rx="10" fill="#edf4fe" stroke="none"/>
@@ -1015,7 +1015,7 @@
 <path d="M222 382 L259 382" stroke="#00705e" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
 <path transform="translate(259 382) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
 <rect x="261" y="333" width="438" height="98" rx="10" fill="#e5f5ef" stroke="none"/>
-<text x="279" y="361" text-anchor="start" font-size="17" font-weight="700" fill="#00705e">ChatGPT sidebar   ·   API Gateway + MCP</text>
+<text x="279" y="361" text-anchor="start" font-size="17" font-weight="700" fill="#00705e">Orders dashboard   ·   API Gateway + MCP</text>
 <text x="279" y="386" text-anchor="start" font-size="15" font-weight="400" fill="#112f32">Checks the JWT and scope on each open_orders call.</text>
 <text x="279" y="409" text-anchor="start" font-size="15" font-weight="400" fill="#112f32">Signs GET /orders. The link carries only an order ID.</text>
 <path d="M700 382 L737 382" stroke="#00705e" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>

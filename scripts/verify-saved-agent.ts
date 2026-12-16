@@ -1,7 +1,7 @@
 // Read-only comparison against the deployed stack, independent of cached outputs.
 import { execFileSync } from 'node:child_process';
 import { isDeepStrictEqual } from 'node:util';
-import { savedAgentDefinition } from '../services/agent';
+import { savedAgentDefinition } from '../infra/agent-definition';
 import { request, agentId } from '../services/saved-agent';
 
 async function verify() {
@@ -14,7 +14,7 @@ async function verify() {
   const expected=savedAgentDefinition();
   if (agent.id!==id || agent.name!==deployed.BedrockAgentName || agent.model!==deployed.BedrockModelId ||
       agent.role_arn!==deployed.BedrockSessionRoleArn) throw Error('Saved agent identity, model or role differs from stack outputs');
-  if (agent.instructions!==expected.instructions) throw Error('Saved instructions differ from the local skill bundle');
+  if (agent.instructions!==expected.instructions) throw Error('Saved instructions differ from the local agent definition');
   const text=agent.text as {format?:{type?:string;schema?:unknown}}|undefined;
   if(text?.format?.type!=='json_schema'||!isDeepStrictEqual(text.format.schema,expected.text.format.schema))
     throw Error('Saved response schema differs from the worker contract');

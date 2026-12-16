@@ -1,6 +1,6 @@
 # Deploy Customer Order Management on AWS
 
-First deploy the identity stack to obtain the URL of your MCP server. Then build the worker for that URL and deploy all three stacks. The web app works independently of the [ChatGPT and Codex plugin](codex-oauth.md).
+First deploy the identity stack to obtain the URL of your MCP server. Then configure the worker and local Codex with the identity outputs and deploy all three stacks. The web app works independently of the [ChatGPT and Codex plugin](codex-oauth.md).
 
 Follow the [initial setup instructions](../README.md#initial-setup) to clone the [GitHub repository](https://github.com/garystafford/customer-order-mngt-mcp-persistent-bma). Run the commands from the project root. Use Node.js 24, npm, Python 3.8 or later and AWS CLI v2. The CDK CLI is a project dependency.
 
@@ -11,7 +11,7 @@ npm ci
 npm run check
 ```
 
-The check builds the worker’s skill bundle, type-checks the project, runs the tests and synthesizes the CDK templates. The initial configuration contains placeholders for local checks.
+The check validates the shared skills and MCP settings, type-checks the project, runs the tests and synthesizes the CDK templates. The initial configuration contains placeholders for local checks.
 
 ## Select the AWS account and model
 
@@ -23,10 +23,10 @@ node scripts/aws-env.mjs aws sts get-caller-identity
 
 Verify the account and role. The stacks have fixed names. Use an isolated account or check for existing stacks before deploying. The seed and publish scripts check the project tags, including `owner=customer-orders` and `username=customer-orders`.
 
-| CDK ID                 | CloudFormation stack                            | Resources                                                                                                 |
-| ---------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `PluginAuthIdentity`   | `openai-agents-api-plugin-auth-demo-identity`   | Cognito user pool, groups, OAuth clients, resource scope and MCP HTTP API                                 |
-| `PluginAuthWeb`        | `PluginAuthWeb`                                 | Private S3 bucket, CloudFront distribution and web HTTP API                                               |
+| CDK ID                 | CloudFormation stack                            | Resources                                                                                                         |
+| ---------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `PluginAuthIdentity`   | `openai-agents-api-plugin-auth-demo-identity`   | Cognito user pool, groups, OAuth clients, resource scope and MCP HTTP API                                         |
+| `PluginAuthWeb`        | `PluginAuthWeb`                                 | Private S3 bucket, CloudFront distribution and web HTTP API                                                       |
 | `PluginAuthOperations` | `openai-agents-api-plugin-auth-demo-operations` | Saved agent, web OAuth client, API routes, Orders REST API, Lambda functions, IAM roles, DynamoDB and SQS |
 
 In [cdk.json](../cdk.json), replace `context.bedrockModelId` (`us.openai.example`) with a compatible `us.openai.` inference profile ID available to your account for Amazon Bedrock Managed Agents for OpenAI in `us-east-1`. Check that the destination regions for the profile match the [session role policy](../infra/bedrock.ts). Leave `context.chatGptOAuthCallbacks` empty until you register the workspace app.
@@ -57,7 +57,7 @@ npm run check
 node scripts/aws-env.mjs node_modules/.bin/cdk diff --all --no-lookups --no-change-set
 ```
 
-The configure command reads `McpResource` from the identity outputs, sets the URL in [the worker configuration](../plugin/customer-operations/.mcp.json) and rebuilds the bundle. The worker checks that URL against its deployment environment. CDK also derives the Codex loopback callback from the URL, so the next deployment includes the identity stack again.
+`npm run plugin:configure` reads `McpResource` and `CodexClientId` from `cdk-outputs-identity.json` and updates the [web worker endpoint](../config/mcp.json) and [local Codex settings](../config/codex-mcp.json). Both files stay outside the workspace plugin. The first identity deployment can use a loopback callback derived from the example URL. The next deployment registers the callback for your actual endpoint and records it in `cdk-outputs-all.json`.
 
 The `PluginAuthOperations` stack uses a `Custom::OpenAIAgent` CloudFormation custom resource to create the saved `customer-order-management` agent in `us-east-1`. Deployment stores the three skill instructions, the response JSON schema, your chosen inference profile and the Bedrock session role on that agent. Later deployments update the same agent in place.
 
@@ -67,7 +67,9 @@ Review the IAM and API changes and the private S3 bucket policy. The `SavedAgent
 node scripts/aws-env.mjs node_modules/.bin/cdk deploy --all --method direct --no-lookups --outputs-file cdk-outputs-all.json
 ```
 
-Keep both output files in this working directory. The identity scripts use `cdk-outputs-identity.json`. Web tests and publishing use `cdk-outputs-all.json`. The saved agent check reads live CloudFormation outputs. The worker setup changes `plugin/customer-operations/.mcp.json` and workspace registration changes `cdk.json`. Keep these deployment values local. The public source uses the example endpoint, example model and an empty hosted callback list. The project ignores generated output files, credentials and release ZIPs.
+Keep both output files in this working directory. The identity scripts use `cdk-outputs-identity.json`. Web tests and publishing use `cdk-outputs-all.json`. The saved agent check reads live CloudFormation outputs. Generate the [local marketplace](../README.md#install-and-sign-in) only after this second deployment. When the identity stack changes, refresh its outputs using the [identity deployment command](#1-create-the-identity-stack), rerun `npm run plugin:configure`, review and deploy any changes, then regenerate the marketplace.
+
+Keep deployment changes to `config/mcp.json`, `config/codex-mcp.json` and `cdk.json` local. Public source retains placeholder endpoints, model and app ID, an empty hosted callback list and no marketplace `pluginId`. Keep generated outputs, credentials, the local marketplace and release ZIPs out of published source.
 
 ### 3. Seed accounts and orders, then publish the UI
 
@@ -131,13 +133,14 @@ npm run demo:test -- --conversation
 | Confirm a refund                                   | The web Lambda reads the order and creates a short-lived confirmation. The Orders REST API checks and consumes the confirmation during approval.     |
 | Ask the web assistant                              | Bedrock proposes an action. The worker validates it and calls the MCP server with the employee’s token. The MCP Lambda signs the Orders API request. |
 | Open the ChatGPT sidebar                           | ChatGPT reads the dashboard resource and calls `open_orders`. The MCP server requests the connected user’s orders from the REST API.                 |
-| Ask ChatGPT or Codex                               | The registered workspace app calls the MCP server with the connected employee’s token. The same MCP Lambda signs the Orders API request.             |
+| Ask ChatGPT or managed Codex                       | The registered workspace app calls the MCP server with the connected employee’s token. The MCP Lambda signs the Orders API request.                  |
+| Ask local Codex                                    | Codex calls MCP directly with the user’s Cognito token. The same MCP Lambda signs the Orders API request.                                            |
 
 The web and MCP functions sign REST requests with separate IAM roles. The Orders API checks the caller, tenant and assignment. The [authorization diagram](diagrams/authorization.svg) shows how those checks affect the same order for two users.
 
 ## Workspace plugin
 
-[Register your app and package the plugin](codex-oauth.md#configure-another-workspace) after deploying the backend. To update skills for both clients and the web assistant, [rebuild the plugin](codex-oauth.md#rebuild), run `npm run check` and redeploy the stacks. For changes to static web assets, run `npm run web:publish` after local checks. The ChatGPT sidebar is bundled with the MCP Lambda. For sidebar changes, redeploy the operations stack and [refresh the app](codex-oauth.md#refresh-the-sidebar).
+After deploying the backend, [register the workspace app](codex-oauth.md#configure-another-workspace) for ChatGPT and managed Codex. For direct MCP access, [generate and install the local marketplace](../README.md#install-and-sign-in). To update skills for both clients and the web assistant, [rebuild the applicable packages](codex-oauth.md#rebuild), run `npm run check` and redeploy the stacks. For changes to static web assets, run `npm run web:publish` after local checks. The ChatGPT sidebar is bundled with the MCP Lambda. For sidebar changes, redeploy the operations stack and [refresh the app](codex-oauth.md#refresh-the-sidebar).
 
 ## Diagnose a demo
 

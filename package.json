@@ -4,6 +4,7 @@
   "private": true,
   "description": "Customer Order Management with a shared OpenAI plugin, Bedrock Managed Agents and an authenticated MCP server on AWS",
   "scripts": {
+    "plugin:local": "tsx scripts/build-local-plugin.ts",
     "plugin:zip": "python3 scripts/zip-plugin.py",
     "codex:zip": "npm run plugin:zip",
     "build": "tsc --noEmit",
@@ -12,7 +13,7 @@
     "check": "npm run plugin:build && tsc --noEmit && tsx --test test/*.test.ts && python3 test/test_plugin_zip.py && cdk synth --quiet --no-lookups --no-version-reporting",
     "identity:seed": "node scripts/aws-env.mjs tsx scripts/seed-users.ts",
     "identity:test": "tsx scripts/test-login.ts",
-    "plugin:build": "tsx scripts/package-plugin.ts",
+    "plugin:build": "tsx scripts/validate-plugin.ts",
     "orders:seed": "node scripts/aws-env.mjs tsx scripts/seed-orders.ts",
     "web:publish": "node scripts/aws-env.mjs node scripts/publish-web.mjs",
     "demo:test": "tsx scripts/verify-web.ts",
@@ -25,7 +26,7 @@
     "demo:trace": "node scripts/aws-env.mjs node scripts/trace.mjs",
     "sidebar:preview": "tsx scripts/preview-sidebar.ts",
     "sidebar:test": "tsx scripts/verify-sidebar.ts",
-    "plugin:configure": "tsx scripts/package-plugin.ts --configure",
+    "plugin:configure": "tsx scripts/validate-plugin.ts --configure",
     "prebuild": "npm run plugin:build",
     "pretest": "npm run plugin:build",
     "presynth": "npm run plugin:build"
@@ -43,7 +44,6 @@
     "@smithy/signature-v4": "5.7.6",
     "aws-cdk-lib": "2.278.0",
     "constructs": "10.8.1",
-    "fflate": "0.8.3",
     "zod": "4.6.7"
   },
   "devDependencies": {

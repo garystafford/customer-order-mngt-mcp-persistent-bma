@@ -1,3 +1,4 @@
+import { mcpResource } from '../services/mcp-config';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { test, type TestContext } from 'node:test';
@@ -11,7 +12,7 @@ function harness(t: TestContext) {
     SESSIONS_TABLE: 'offline', CHAT_EXPIRY_QUEUE: 'https://example.test/expiry',
     AWS_ACCESS_KEY_ID: 'OFFLINEKEY', AWS_SECRET_ACCESS_KEY: 'test', AWS_SESSION_TOKEN: 'test',
     BMA_AGENT_ID: 'agent_offline-1',
-    MCP_RESOURCE: require('../services/plugin-bundle.json').resource,
+    MCP_RESOURCE: mcpResource,
   };
   for (const [name, value] of Object.entries(env)) {
     const before = process.env[name];

@@ -23,12 +23,12 @@ root = Path(__file__).resolve().parents[1]
 name = entry["name"]
 if name != "customer-order-management" or entry["source"] != {
     "source": "local",
-    "path": "./codex-plugins/" + name,
+    "path": "./plugin",
 }:
     raise ValueError("Unexpected marketplace source")
 
-# Only the plugin belongs in the ZIP. The catalog stays outside for local installs.
-folder = root / "codex-plugins" / name
+# Keep the marketplace and direct MCP configuration outside the workspace ZIP.
+folder = root / "plugin"
 # Reject legacy files in the marketplace as well as excluding them from the archive.
 for legacy in (".mcp.json", "mcp.json", "plugin.json"):
     if (folder / legacy).exists():

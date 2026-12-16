@@ -1,11 +1,11 @@
 {
-  "name": "orders-marketplace",
+  "name": "orders-public-workspace",
   "plugins": [
     {
       "name": "customer-order-management",
       "source": {
         "source": "local",
-        "path": "./codex-plugins/customer-order-management"
+        "path": "./plugin"
       },
       "policy": {
         "installation": "AVAILABLE",

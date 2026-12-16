@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="862" viewBox="0 0 960 862" role="img" aria-labelledby="title description">
 <title id="title">Customer Order Management · ChatGPT sidebar · Orders and refund review</title>
-<desc id="description">The ChatGPT global entrypoint opens Customer Order Management. Customer Operations retrieves the static HTML resource and calls open_orders with the signed-in user’s token. The MCP server signs GET /orders for the Orders REST API. The sandbox receives structured results. A link passes just an order ID to the web app, where the signed-in user must be authorized separately.</desc>
+<desc id="description">The ChatGPT Work sidebar opens Customer Order Management. The registered Customer Operations app retrieves the static HTML resource and calls open_orders with the signed-in user’s token. The MCP server signs GET /orders for the Orders REST API. The sandbox receives structured results. A link passes just an order ID to the web app, where the signed-in user must be authorized separately.</desc>
 <g font-family="Arial, Helvetica, sans-serif">
 <rect x="0" y="0" width="960" height="862" rx="0" fill="#ffffff" stroke="none"/>
 <rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e" stroke="none"/>
 <text x="42" y="36" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">ORDERS  /  CHATGPT WORK  /  MCP APPS</text>
 <text x="933" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#435e75">AWS   ·   us-east-1</text>
 <text x="24" y="75" text-anchor="start" font-size="30" font-weight="700" fill="#112f32">ChatGPT sidebar · Orders and refund review</text>
-<text x="25" y="104" text-anchor="start" font-size="16" font-weight="400" fill="#435e75">The global entrypoint opens a read-only dashboard using the connected user’s Cognito access token.</text>
+<text x="25" y="104" text-anchor="start" font-size="16" font-weight="400" fill="#435e75">The workspace app opens a read-only dashboard using the connected user’s Cognito access token.</text>
 <rect x="22" y="127" width="168" height="60" rx="8" fill="#073e39" stroke="none"/>
 <text x="106" y="152" text-anchor="middle" font-size="16.5" font-weight="700" fill="#ffffff">Sidebar UI</text>
 <text x="106" y="173" text-anchor="middle" font-size="14" font-weight="400" fill="#deeff4">Sandboxed frame</text>

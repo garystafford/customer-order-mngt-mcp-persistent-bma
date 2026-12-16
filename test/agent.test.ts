@@ -1,7 +1,10 @@
+import { readSkillInstructions } from '../infra/plugin';
+import { mcpResource } from '../services/mcp-config';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { randomUUID } from 'node:crypto';
-import { extractTrace, savedAgentDefinition } from '../services/agent';
+import { extractTrace } from '../services/agent';
+import { savedAgentDefinition } from '../infra/agent-definition';
 
 test('trace belongs to the MCP tool payload, never order content or model text',()=>{
   const traceId=randomUUID();
@@ -16,14 +19,13 @@ test('trace belongs to the MCP tool payload, never order content or model text',
   }
 });
 
-test('the saved definition contains the bundled skills and the exact structured tool contract', () => {
-  const plugin=require('../services/plugin-bundle.json');
+test('the saved definition contains the shared plugin skills and the exact structured tool contract', () => {
   const definition=savedAgentDefinition();
   assert.deepEqual(Object.keys(definition).sort(),['instructions','text']);
-  assert.ok(plugin.skills.trim() && definition.instructions.includes(plugin.skills));
+  assert.ok(definition.instructions.includes(readSkillInstructions()));
   assert.match(definition.instructions,/Resolve follow-ups/);
   assert.doesNotMatch(definition.instructions,/Authenticated group:|session#|Bearer /);
-  assert.ok(!definition.instructions.includes(plugin.resource));
+  assert.ok(!definition.instructions.includes(mcpResource));
   const {type,schema}=definition.text.format;
   assert.equal(type,'json_schema');
   assert.deepEqual(schema.required,['calls','answer']);

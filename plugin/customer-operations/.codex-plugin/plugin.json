@@ -1,7 +1,0 @@
-{
-  "name": "customer-operations",
-  "version": "1.0.0",
-  "description": "Review orders, request refunds and guide managers through approval in Customer Order Management.",
-  "skills": "./skills/",
-  "mcpServers": "./.mcp.json"
-}

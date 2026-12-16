@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "customer_operations": {
+      "type": "http",
+      "url": "https://mcp.example.invalid/mcp",
+      "scopes": [
+        "openid",
+        "https://mcp.example.invalid/mcp/invoke"
+      ],
+      "oauth": {
+        "client_id": "REPLACE_ME",
+        "callback_port": 3002,
+        "callback_url": "http://localhost:3002/callback/REPLACE_ME"
+      }
+    }
+  }
+}

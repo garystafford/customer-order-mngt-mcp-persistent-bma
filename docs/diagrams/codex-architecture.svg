@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="630" viewBox="0 0 960 630" role="img" aria-labelledby="title description">
-<title id="title">Customer Order Management · Plugin architecture · Codex</title>
-<desc id="description">ChatGPT Work and Codex use the same Customer Order Management plugin. This view shows Codex. The plugin uses the app ID in .app.json to select the registered Customer Operations app. Cognito issues a scoped MCP token for each signed-in user. MCP verifies the user and signs a request to the Orders REST API, which checks access in DynamoDB.</desc>
+<title id="title">Customer Order Management · Plugin architecture · Managed Codex</title>
+<desc id="description">In managed Codex, the workspace plugin references the registered Customer Operations app in .app.json. Cognito returns an authorization code to the app’s HTTPS callback. Cognito issues a scoped MCP token for each signed-in user. MCP verifies the user and signs a request to the Orders REST API, which checks access in DynamoDB.</desc>
 <g font-family="Arial, Helvetica, sans-serif">
 <rect x="0" y="0" width="960" height="630" rx="0" fill="#ffffff" stroke="none"/>
 <rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e" stroke="none"/>
 <text x="42" y="36" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">CUSTOMER ORDER MANAGEMENT</text>
 <text x="933" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#435e75">AWS   ·   us-east-1</text>
-<text x="24" y="75" text-anchor="start" font-size="30" font-weight="700" fill="#112f32">Plugin architecture · Codex</text>
+<text x="24" y="75" text-anchor="start" font-size="30" font-weight="700" fill="#112f32">Plugin architecture · Managed Codex</text>
 <rect x="22" y="98" width="916" height="300" rx="15" fill="#f1f5f9" stroke="none"/>
-<text x="40" y="126" text-anchor="start" font-size="13" font-weight="700" fill="#435e75" letter-spacing="1.1">ONE PLUGIN FOR CHATGPT WORK AND CODEX  /  OAUTH 2.0 + PKCE</text>
+<text x="40" y="126" text-anchor="start" font-size="13" font-weight="700" fill="#435e75" letter-spacing="1.1">WORKSPACE CONNECTION  /  REGISTERED APP  /  OAUTH 2.0 + PKCE</text>
 <rect x="22" y="440" width="916" height="133" rx="15" fill="#e5f5ef" stroke="none"/>
 <g>
 <rect x="38" y="142" width="230" height="94" rx="10" fill="#ffffff" stroke="#cad8e5"/>

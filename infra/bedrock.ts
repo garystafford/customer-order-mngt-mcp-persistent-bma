@@ -1,4 +1,4 @@
-import { savedAgentDefinition } from '../services/agent';
+import { savedAgentDefinition } from './agent-definition';
 import { join } from 'node:path';
 import { NodejsFunction } from 'aws-cdk-lib/aws-lambda-nodejs';
 import { Runtime } from 'aws-cdk-lib/aws-lambda';

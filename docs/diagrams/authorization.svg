@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="609" viewBox="0 0 960 609" role="img" aria-labelledby="title description">
 <title id="title">Customer Order Management · Where each request is checked</title>
-<desc id="description">Cognito issues a scoped access token for each user. The web application checks sessions for direct requests. Assistant, chat and sidebar calls use MCP with the connected user’s JWT. The Orders REST API verifies the Lambda role and SigV4 signature, then checks tenant, assignment and permissions. A refund requires manager confirmation in the web app.</desc>
+<desc id="description">Cognito issues a scoped access token for each user. The web application checks sessions for direct requests. The web worker, the registered workspace app and local Codex each send the signed-in user’s access token directly to MCP. The ChatGPT sidebar calls open_orders with the connected employee’s token. The Orders REST API verifies the Lambda role and SigV4 signature, then checks tenant, assignment and permissions. Refund approval requires manager confirmation in the web app.</desc>
 <g font-family="Arial, Helvetica, sans-serif">
 <rect x="0" y="0" width="960" height="609" rx="0" fill="#ffffff" stroke="none"/>
 <rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e" stroke="none"/>
@@ -19,9 +19,9 @@
 <text x="37" y="281" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">The session holds</text>
 <text x="37" y="302" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">the access token.</text>
 <text x="37" y="344" text-anchor="start" font-size="15.5" font-weight="700" fill="#112f32">ChatGPT and Codex</text>
-<text x="37" y="366" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">The app connection</text>
-<text x="37" y="387" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">holds each user’s</text>
-<text x="37" y="408" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">scoped token.</text>
+<text x="37" y="366" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">The workspace app</text>
+<text x="37" y="387" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">or local Codex sends</text>
+<text x="37" y="408" text-anchor="start" font-size="15.5" font-weight="400" fill="#435e75">the user’s token.</text>
 <path d="M222 152 L259 152" stroke="#2456b5" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
 <path transform="translate(259 152) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
 <rect x="261" y="103" width="438" height="98" rx="10" fill="#edf4fe" stroke="none"/>
@@ -41,7 +41,7 @@
 <path d="M222 382 L259 382" stroke="#00705e" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
 <path transform="translate(259 382) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
 <rect x="261" y="333" width="438" height="98" rx="10" fill="#e5f5ef" stroke="none"/>
-<text x="279" y="361" text-anchor="start" font-size="17" font-weight="700" fill="#00705e">ChatGPT sidebar   ·   API Gateway + MCP</text>
+<text x="279" y="361" text-anchor="start" font-size="17" font-weight="700" fill="#00705e">Orders dashboard   ·   API Gateway + MCP</text>
 <text x="279" y="386" text-anchor="start" font-size="15" font-weight="400" fill="#112f32">Checks the JWT and scope on each open_orders call.</text>
 <text x="279" y="409" text-anchor="start" font-size="15" font-weight="400" fill="#112f32">Signs GET /orders. The link carries only an order ID.</text>
 <path d="M700 382 L737 382" stroke="#00705e" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>

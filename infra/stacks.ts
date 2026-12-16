@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { mcpResource } from '../services/mcp-config';
 import { CfnOutput, Duration, Stack, StackProps, Fn } from 'aws-cdk-lib';
 import { HttpApi } from 'aws-cdk-lib/aws-apigatewayv2';
 import * as cognito from 'aws-cdk-lib/aws-cognito';
@@ -60,8 +60,7 @@ export class IdentityStack extends Stack {
       typeof value !== 'string' || !/^https:\/\/chatgpt\.com\/(?:connector\/oauth\/[a-zA-Z0-9_-]+|connector_platform_oauth_redirect)$/.test(value))) {
       throw new Error('Expected exact ChatGPT OAuth callback URLs');
     }
-    const installedResource = JSON.parse(readFileSync('plugin/customer-operations/.mcp.json','utf8')).mcpServers.customer_operations.url as string;
-    const callbackId = createHash('sha256').update(installedResource).digest().subarray(0,9).toString('base64url');
+    const callbackId = createHash('sha256').update(mcpResource).digest().subarray(0,9).toString('base64url');
     const codexCallback = 'http://localhost:3002/callback/' + callbackId;
     const codexClient = pool.addClient('CodexClient', {
       generateSecret: false, preventUserExistenceErrors: true,

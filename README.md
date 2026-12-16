@@ -1,10 +1,10 @@
-# Customer Order Management Demo
+# Customer Order Management
 
 [Architecture](#architecture) · [Shared plugin](#one-plugin-for-chatgpt-work-and-codex) · [Codex](#codex-architecture) · [ChatGPT Work](#plugin-flow-in-chatgpt-work) · [Sidebar](#chatgpt-sidebar) · [Demo identities](#demo-identities) · [Authentication](#credentials-and-authentication) · [Run the demo](#run-the-demo) · [Follow-ups](#try-a-follow-up) · [Setup](#initial-setup) · [Verification](#verify-an-existing-deployment)
 
 A custom web assistant, ChatGPT and Codex share three order-management skills and an AWS-hosted Model Context Protocol (MCP) server. The Orders REST API applies the same access rules to every client. Sign in as a manager to see seven orders, then as a representative to see six. The missing order illustrates where the API enforces assignment.
 
-The web assistant uses one [saved agent](#saved-agent) in Amazon Bedrock Managed Agents for OpenAI. Each signed-in conversation has its own Bedrock session. ChatGPT and Codex use a workspace plugin that references a registered app.
+The web assistant uses one [saved agent](#saved-agent) in Amazon Bedrock Managed Agents for OpenAI. Each signed-in conversation has its own Bedrock session. ChatGPT and managed Codex connect through a registered workspace app. Local Codex can connect directly to the same MCP server.
 
 ## Initial setup
 
@@ -22,13 +22,13 @@ npm ci
 npm run check
 ```
 
-This builds the worker bundle, runs the TypeScript and Python tests and synthesizes three AWS CDK stacks. The source uses placeholders for the MCP server URL, Bedrock model and registered app. You can [preview the ChatGPT sidebar](#chatgpt-sidebar) locally without an AWS account.
+This validates the shared skills and MCP settings, runs the TypeScript and Python tests and synthesizes three AWS CDK stacks. The source uses placeholders for the MCP server URL, Bedrock model and registered app. You can [preview the ChatGPT sidebar](#chatgpt-sidebar) locally without an AWS account.
 
 1. [Deploy on AWS](docs/build-plan.md) in `us-east-1`. Select a compatible Bedrock profile, create the identity stack and run `npm run plugin:configure` to use its MCP endpoint. Deploy all three stacks to create the saved agent, then seed the two users and publish the web assets.
 2. Open the `PluginAuthWeb.SiteUrl` output from your deployment. [Compare the two accounts](#run-the-demo) in separate browser profiles.
-3. To use ChatGPT or Codex, [register the app and build the plugin](docs/codex-oauth.md). The web application works independently of the workspace registration.
+3. For ChatGPT or managed Codex, [register the workspace app](docs/codex-oauth.md#configure-another-workspace). For [local Codex](#install-and-sign-in), generate the direct MCP installation. The web application and local Codex work independently of workspace registration.
 
-The [source skills](plugin/customer-operations/skills), [AWS infrastructure](infra), [Lambda handlers](services), [web UI](web) and [tests](test) are included. Deployment outputs and generated credentials stay local.
+The [source skills](plugin/skills), [AWS infrastructure](infra), [Lambda handlers](services), [web UI](web) and [tests](test) are included. Deployment outputs and generated credentials stay local.
 
 ## Architecture
 
@@ -38,7 +38,8 @@ The Orders REST API runs behind Amazon API Gateway. It checks the user’s tenan
 | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [Web application](#direct-request)                                                        | The web Lambda checks the browser session and signs the REST request directly.                                                                                             |
 | [Web assistant](#web-assistant-flow)                                                      | A Lambda worker validates each tool request from Amazon Bedrock Managed Agents and calls the Model Context Protocol (MCP) server with the web user’s Cognito access token. |
-| [ChatGPT Work](#plugin-flow-in-chatgpt-work) or [Codex](#codex-architecture) conversation | The shared plugin supplies the skills. The registered **Customer Operations** app calls the MCP server with the connected user’s access token.                             |
+| [ChatGPT Work](#plugin-flow-in-chatgpt-work) or managed [Codex](#codex-architecture)      | The registered **Customer Operations** app calls the MCP server with the connected user’s access token.                                                                    |
+| [Local Codex](#install-and-sign-in)                                                       | Codex calls the same MCP server directly with the Cognito access token for `customer_operations`.                                                                          |
 | [ChatGPT sidebar](#chatgpt-sidebar)                                                       | ChatGPT opens the dashboard from the MCP server and calls `open_orders` for the connected user. Search and filters run locally. No prompt or model call is needed.         |
 
 The MCP Lambda signs its own requests to the Orders API. The web Lambda and MCP Lambda use separate IAM roles and include the verified user ID and group in the signature. The business API applies the same record checks to both callers.
@@ -51,7 +52,7 @@ Sign in to the web application and open **Architecture** in the header.
 
 - **Web application** shows the infrastructure, a direct REST request and an assistant request through Bedrock and the MCP server.
 - **Plugin → ChatGPT Work** shows the shared plugin and its registered app. Compare **Chat request** with **ChatGPT sidebar** to see which steps require a model.
-- **Plugin → Codex** follows an order lookup through the same app registration.
+- **Plugin → Codex** follows a managed workspace lookup through the same app registration.
 - **Security & authorization** shows where the services check the caller and the user’s access to an order.
 
 The **Web application** architecture diagram includes a **Saved Bedrock agent** panel with the name, ID and model from your deployment. **Current conversation** shows the chat state and application chat ID. These live values stay out of the SVG download.
@@ -77,7 +78,7 @@ The [sidebar](#chatgpt-sidebar) calls an app-only launcher that reuses the `GET 
 
 The web and MCP Lambda roles can invoke all four routes. The Orders API checks assignments and requires a manager’s confirmation for every approval. On `POST /api/confirm`, the web Lambda rereads the order over REST before issuing a single-use confirmation. [Reset demo](#reset-the-shared-demo) uses a separate manager-only Lambda.
 
-For [assistant requests](#web-assistant-flow), the worker sends the user’s Cognito access token to the MCP endpoint from your deployment over **MCP Streamable HTTP** (`POST /mcp`). The MCP server runs in Lambda behind API Gateway. It validates each tool call and signs the downstream REST request with its own IAM role. ChatGPT Work and Codex reach that endpoint through the **Customer Operations** app, using the connected user’s Cognito identity.
+For [assistant requests](#web-assistant-flow), the worker sends the user’s Cognito access token to the MCP endpoint from your deployment over **MCP Streamable HTTP** (`POST /mcp`). The MCP server runs in Lambda behind API Gateway. It validates each tool call and signs the downstream REST request with its own IAM role. ChatGPT Work and managed Codex use the **Customer Operations** app. Local Codex sends the signed-in user’s Cognito access token directly to that endpoint.
 
 ## Demo identities
 
@@ -94,34 +95,31 @@ The command `npm run identity:seed` creates the local `.env.demo-users` file. Us
 
 ### One plugin for ChatGPT Work and Codex
 
-**Customer Order Management 2.2.0** bundles three skills and requires the **Customer Operations** app. The [plugin manifest](codex-plugins/customer-order-management/.codex-plugin/plugin.json) points to [`.app.json`](codex-plugins/customer-order-management/.app.json). The source includes a placeholder. When you package the plugin, supply the ID of the app registered in the destination workspace. The app stores the connection details for the MCP server.
+**Customer Order Management 2.2.1** shares three skills across the workspace plugin, local Codex and the web assistant. The [workspace manifest](plugin/.codex-plugin/plugin.json) references the required **Customer Operations** app in [`plugin/.app.json`](plugin/.app.json). The public source uses `asdk_app_REPLACE_ME` for its ID.
 
-- [`review-order`](plugin/customer-operations/skills/review-order/SKILL.md) looks up an order or lists the records the user can access.
-- [`request-refund`](plugin/customer-operations/skills/request-refund/SKILL.md) checks eligibility and requires an explicit request and reason.
-- [`approve-refund`](plugin/customer-operations/skills/approve-refund/SKILL.md) guides a manager to the web confirmation step.
+- [`review-order`](plugin/skills/review-order/SKILL.md) looks up an order or lists the records the user can access.
+- [`request-refund`](plugin/skills/request-refund/SKILL.md) checks eligibility and requires an explicit request and reason.
+- [`approve-refund`](plugin/skills/approve-refund/SKILL.md) guides a manager to the web confirmation step.
 
-The web assistant uses the same three skill instructions. Deployment saves them on the Bedrock agent. The [worker’s MCP configuration](plugin/customer-operations/.mcp.json) gets the server URL from the AWS deployment. The worker sends the access token to the MCP server and returns only the tool result to Bedrock.
+The web assistant uses the same three files in [`plugin/skills/`](plugin/skills). CDK reads them during synthesis and saves their instructions on the Bedrock agent at deployment. The [worker’s MCP configuration](config/mcp.json) gets the server URL from the AWS deployment. The worker sends the access token to the MCP server and returns only the tool result to Bedrock.
 
 | Component                | Configuration                                                 | When it is needed                                            |
 | ------------------------ | ------------------------------------------------------------- | ------------------------------------------------------------ |
-| ChatGPT and Codex plugin | `.app.json` references the registered Customer Operations app | When packaging the plugin for a workspace                    |
+| Workspace plugin         | `.app.json` references the registered Customer Operations app | When packaging a ZIP or importing a private marketplace      |
 | Cognito OAuth client     | `CodexClientId` and the hosted redirect URI                   | When connecting the registered app to the MCP server         |
-| Web assistant            | `.mcp.json` points to the deployed MCP server                 | When building the web worker, independently of any workspace |
+| Local Codex              | `config/codex-mcp.json` supplies the direct MCP settings      | When generating the local marketplace                        |
+| Web assistant            | `config/mcp.json` points to the deployed MCP server           | When deploying the web app                                   |
 
-1. Open the plugin in [ChatGPT Work](#plugin-flow-in-chatgpt-work) or [Codex](#install-and-sign-in) in the same workspace.
-2. Check which account is connected to **Customer Operations**. If prompted, sign in to Cognito through the app using OAuth 2.0 authorization code with PKCE.
-3. The app calls the MCP server on the user’s behalf. The Orders REST API enforces access to each record.
+For **ChatGPT Work and managed Codex**, [register the app and its HTTPS callback](docs/codex-oauth.md#configure-another-workspace). [Package a ZIP](docs/codex-oauth.md#rebuild) with `npm run plugin:zip -- --app-id "$APP_ID"` to write `dist/customer-order-management-2.2.1.zip` without changing the public mapping. Alternatively, [import the marketplace from a private GitHub repository](docs/codex-oauth.md#private-github-import) after setting your app ID in that copy.
 
-[Register the app and its OAuth callback](docs/codex-oauth.md#configure-another-workspace) before installing. [Verify a live tool call](docs/codex-oauth.md#verify-the-plugin) in each client.
-
-[Build the plugin for your workspace](docs/codex-oauth.md#rebuild) with `npm run plugin:zip -- --app-id "$APP_ID"`. This writes `dist/customer-order-management-2.2.0.zip` and leaves the source mapping unchanged. Upload the generated plugin to the workspace where you registered the app. The web worker’s configuration stays on the server.
+For **[local Codex](#install-and-sign-in)**, `npm run plugin:local` generates a separate marketplace under `dist/local-marketplace/`. This installation uses direct MCP with Cognito OAuth and PKCE. No workspace app ID is required.
 
 ### Web application and backend
 
 | Access path            | Credential and authentication method                                                                                                                                                                                                        |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Web application        | Cognito issues the access token through the same OAuth flow. The server stores it and gives the browser a Secure, HttpOnly session cookie.                                                                                                  |
-| Customer Operations    | The connected account authorizes ChatGPT and Codex to call the MCP server. The sidebar receives authorized order data through ChatGPT. The access token stays out of the dashboard.                                                         |
+| Customer Operations    | The connected account authorizes ChatGPT and managed Codex to call MCP. The sidebar receives authorized order data through ChatGPT. The access token stays out of the dashboard.                                                         |
 | MCP endpoint           | API Gateway and the MCP Lambda check the bearer access token’s issuer, expiry, audience, invoke scope, client, token type and group.                                                                                                        |
 | Orders REST API        | The web and MCP Lambdas each sign REST requests with their own IAM credentials, including the verified user ID and group in the signature. The Orders API checks order assignments, the user’s role and any required approval confirmation. |
 | Bedrock Managed Agents | The worker signs Bedrock requests using its execution role. Bedrock receives tool results without the user’s access token.                                                                                                                  |
@@ -190,7 +188,7 @@ A manager must confirm the order and amount in the UI. The approval proof expire
 
 ## How the worker preserves user access
 
-The worker checks the MCP endpoint in `services/plugin-bundle.json` against its deployment configuration. The [workspace plugin](#one-plugin-for-chatgpt-work-and-codex) stays outside Bedrock.
+The [agent definition](infra/agent-definition.ts) includes the skill instructions. The worker checks the URL in [`config/mcp.json`](config/mcp.json) against the identity stack’s `McpResource` endpoint, supplied through `MCP_RESOURCE`. This configuration stays outside the [workspace plugin](#one-plugin-for-chatgpt-work-and-codex).
 
 For every requested tool, the worker checks the active session, allows only the configured tool names and arguments, and authenticates to the MCP server with that session’s Cognito access token. Neither a prompt nor a tool argument can supply the principal. The MCP server signs its downstream REST request using IAM and includes the verified user identity. The business API decides which records that user can access. The worker returns tool results to Bedrock and records authorization decisions from the actual responses.
 
@@ -206,13 +204,25 @@ Treat the worker as a trusted service. [Bedrock’s preview permissions](https:/
 
 ### Codex architecture
 
-Codex uses **Customer Operations** through the same workspace plugin as ChatGPT Work. The app handles the hosted OAuth callback. Each user authorizes this connection separately from the web demo.
+The diagrams show the managed workspace installation, where **Customer Operations** handles the hosted OAuth callback. Local Codex uses a loopback callback and calls MCP directly. Each user authorizes the selected connection separately from the web demo.
 
 [![Customer Order Management · Codex uses the Customer Operations app to reach the MCP server. The Orders REST API checks the connected user’s access.](docs/diagrams/codex-architecture.svg)](docs/diagrams/codex-architecture.svg)
 
 ### Install and sign in
 
-Select your workspace, then open **Plugins → Customer Order Management**. Install the plugin if needed and connect **Customer Operations** with the intended demo account. Start a fresh session and [verify a read](docs/codex-oauth.md#verify-the-plugin). For role changes, see [Switch accounts](docs/codex-oauth.md#switch-accounts).
+For a **managed workspace**, open **Plugins → Customer Order Management**, install the plugin if needed and connect **Customer Operations** with your demo account.
+
+For **local Codex desktop or CLI**, complete the [AWS deployment and account setup](docs/build-plan.md#deploy-the-stacks) first. The second deployment registers the loopback callback for your endpoint. Then run these commands from the repository root.
+
+```sh
+npm run plugin:local
+codex plugin marketplace add "$PWD/dist/local-marketplace"
+codex plugin add customer-order-management@orders-public-marketplace
+```
+
+The repository root contains the workspace marketplace. For direct MCP access, use only the generated directory above. Skip `marketplace add` if `orders-public-marketplace` already points there. Keep just one copy of Customer Order Management enabled in each client.
+
+If installation did not prompt for authorization, run `codex mcp login customer_operations` and sign in with a [demo account](#demo-identities). Check `codex mcp list` for `customer_operations` and OAuth. Start a new session and [verify a read](docs/codex-oauth.md#verify-the-plugin). See [Switch accounts](docs/codex-oauth.md#switch-accounts) to change roles or [check the desktop dashboard](docs/codex-oauth.md#local-desktop-dashboard).
 
 ### Codex request sequence
 
@@ -220,7 +230,7 @@ Select your workspace, then open **Plugins → Customer Order Management**. Inst
 
 ### Codex CLI examples
 
-These optional examples require a Codex CLI session with access to the workspace plugin and its connected app. Each command names the `customer-order-management` plugin and requests a skill with `$skill-name`. Keep the single quotes so the shell passes the dollar sign to Codex. Run each command independently. Start with the first one to confirm which orders your account can access.
+Run these examples in the Codex CLI after [signing in](#install-and-sign-in) through your chosen installation. Each command names the `customer-order-management` plugin and requests a skill with `$skill-name`. Keep the single quotes so the shell passes the dollar sign to Codex. Run each command independently. Start with the first one to confirm which orders your account can access.
 
 **List visible orders**
 
@@ -303,7 +313,7 @@ To compare the two paths in CloudWatch, copy a trace ID from each example in [Ru
 | Command                                     | What it checks                                                                                                                          |
 | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `npm run check`                             | Local TypeScript, tests and CDK synthesis                                                                                               |
-| `npm run agent:verify`                      | Read-only comparison of the deployed agent, stack outputs, skill instructions, response schema and ownership metadata                   |
+| `npm run agent:verify`                     | Read-only comparison of the deployed agent, stack outputs, skill instructions, response schema and ownership metadata                     |
 | `npm run identity:http`                     | Both accounts through the Cognito hosted login form and signed JWT checks                                                               |
 | `npm run identity:test -- --chatgpt --http` | Validates the [hosted callback and MCP access](docs/codex-oauth.md#verify-the-plugin) without signing you into ChatGPT                  |
 | `npm run demo:test -- --ui`                 | Private assets, role boundaries, session isolation and logout                                                                           |

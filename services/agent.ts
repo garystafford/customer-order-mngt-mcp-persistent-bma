@@ -1,9 +1,9 @@
-import { buildAgentDefinition, executePlan, ManagedAgentError, type ConversationOptions } from './bedrock';
+import { mcpResource } from './mcp-config';
+import { executePlan, ManagedAgentError, type ConversationOptions } from './bedrock';
 import { callMcpTool } from './mcp-client';
 import type { OrderResult } from './order-actions';
 import type { Session } from './web';
 
-const plugin: { name:string; description:string; resource:string; skills:string } = require('./plugin-bundle.json');
 export type Trace = { tool:string; status?:number; traceId?:string };
 type Input = ConversationOptions & {
   session:Session; message:string; orderId?:string;
@@ -12,21 +12,7 @@ type Input = ConversationOptions & {
 };
 type Result = { answer:string; tools:string[]; traces:Trace[] };
 const names = new Set(['get_order','list_orders','request_refund','approve_refund']);
-const tools={names:[...names],fields:['orderId','reason']};
-
-export function savedAgentDefinition() {
-  if (!plugin.skills?.trim()) throw new ManagedAgentError('configuration','missing_skills');
-  const guidance=[
-    'You are the assistant for Customer Order Management.',
-    'Use customer_operations tools for order facts. The selected order is context only. Honor explicit order IDs in the request.',
-    'Use the current selectedOrder for “this order”. Use the conversation for references like “those orders” or “the larger one”. If a follow-up refund lacks an order ID or an explicit reference to this selected order, ask which order to refund.',
-    'list_orders takes no arguments. All other tools require orderId. For distinct IDs use one get_order per ID.',
-    'Only request_refund takes reason. Require a direct request with a reason in the current message and a fresh eligible get_order in this turn. Copy the user’s exact stated reason.',
-    'Never submit approval for a manager. Approval requires explicit confirmation in the Customer Order Management dashboard. Report the verified refund status without routine demo or payment disclaimers. Never claim funds were transferred.',
-    plugin.skills,
-  ].join('\n');
-  return buildAgentDefinition(guidance,tools);
-}
+export const agentTools={names:[...names],fields:['orderId','reason']};
 
 // Read only the outer tool response. Never derive a trace from free-form model text or order data.
 export function extractTrace(name:string, output:unknown, depth=0):Trace | undefined {
@@ -68,8 +54,8 @@ function requestedRefund(message:string, selected?:string, followUp=false) {
 }
 
 export async function runAgent({session,message,orderId,ensureActive,observe,conversation,onCreated,onComplete}:Input):Promise<Result> {
-  if (process.env.MCP_RESOURCE!==plugin.resource || !plugin.skills?.trim())
-    throw new ManagedAgentError('configuration','plugin_mismatch');
+  if (process.env.MCP_RESOURCE!==mcpResource)
+    throw new ManagedAgentError('configuration','mcp_resource_mismatch');
   const traces:Trace[]=[];
   const forbidden=[session.accessToken,session.csrf,session.sub,session.id,session.id.replace(/^session#/, '')]
     .filter(x=>x && x.length>12);
@@ -89,7 +75,7 @@ export async function runAgent({session,message,orderId,ensureActive,observe,con
       forbidden.push(id);
       await onCreated?.(id);
     },
-    input:JSON.stringify({authenticatedGroup:session.group,message,selectedOrder:orderId}),...tools,
+    input:JSON.stringify({authenticatedGroup:session.group,message,selectedOrder:orderId}),...agentTools,
     perform:async({tool,args})=>{
       if (tool==='approve_refund' && (session.group!=='Representatives' || !/\bapprov(?:e|al)\b/i.test(message)))
         return {error:'Use the manager confirmation dialog. No action taken.'};
@@ -103,7 +89,7 @@ export async function runAgent({session,message,orderId,ensureActive,observe,con
       }
       safe(JSON.stringify(args));
       await ensureActive?.();
-      const result=await callMcpTool(plugin.resource,session,tool,args);
+      const result=await callMcpTool(mcpResource,session,tool,args);
       if (tool==='get_order' && result.status===200 && result.data.order?.id===args.orderId)
         reviewed.set(args.orderId,result.data.order);
       const trace=extractTrace(tool,result);

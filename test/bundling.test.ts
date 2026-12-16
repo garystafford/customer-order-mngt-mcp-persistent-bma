@@ -40,6 +40,7 @@ test('a partial CDK build adds the dashboard only to the MCP Lambda bundle',()=>
       dashboards++;
     }
     assert.ok(lstatSync(join(path,'index.js')).isFile());
+    assert.doesNotMatch(readFileSync(join(path, 'index.js'), 'utf8'), /--- BEGIN SKILL:/);
   }
   assert.equal(dashboards, 1);
 });

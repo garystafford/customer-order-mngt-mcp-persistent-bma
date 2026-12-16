@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="796" viewBox="0 0 960 796" role="img" aria-labelledby="title description">
-<title id="title">Customer Order Management · Codex sign-in and tool call</title>
-<desc id="description">Codex request sequence. The plugin references the registered Customer Operations app in .app.json. Each user connects their own account. Review order ORD-1099. Representative · 403 Forbidden     /     Manager · 200 OK.</desc>
+<title id="title">Customer Order Management · Managed Codex sign-in and tool call</title>
+<desc id="description">The managed Codex workspace plugin references the registered Customer Operations app in .app.json. Cognito sends the authorization code to the registered HTTPS callback. Each user connects their own account. Review order ORD-1099. Representative · 403 Forbidden     /     Manager · 200 OK.</desc>
 <g font-family="Arial, Helvetica, sans-serif">
 <rect x="0" y="0" width="960" height="796" rx="0" fill="#ffffff" stroke="none"/>
 <rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e" stroke="none"/>
-<text x="42" y="36" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">ORDERS  /  CODEX  /  OAUTH 2.0</text>
+<text x="42" y="36" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">ORDERS  /  MANAGED CODEX  /  OAUTH 2.0</text>
 <text x="933" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#435e75">AWS   ·   us-east-1</text>
-<text x="24" y="75" text-anchor="start" font-size="30" font-weight="700" fill="#112f32">Codex sign-in and tool call</text>
-<text x="25" y="104" text-anchor="start" font-size="16" font-weight="400" fill="#435e75">Review order ORD-1099   ·   The plugin uses its registered app for OAuth 2.0 with PKCE.</text>
+<text x="24" y="75" text-anchor="start" font-size="30" font-weight="700" fill="#112f32">Managed Codex sign-in and tool call</text>
+<text x="25" y="104" text-anchor="start" font-size="16" font-weight="400" fill="#435e75">Review order ORD-1099   ·   The workspace app uses OAuth 2.0 with PKCE.</text>
 <rect x="22" y="127" width="168" height="60" rx="8" fill="#073e39" stroke="none"/>
 <text x="106" y="152" text-anchor="middle" font-size="16.5" font-weight="700" fill="#ffffff">User</text>
 <text x="106" y="173" text-anchor="middle" font-size="14" font-weight="400" fill="#deeff4">Browser</text>
 <path d="M106 187V709" stroke="#cad8e5" stroke-width="1.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="209" y="127" width="168" height="60" rx="8" fill="#f1f5f9" stroke="none"/>
-<text x="293" y="152" text-anchor="middle" font-size="16.5" font-weight="700" fill="#112f32">Codex</text>
+<text x="293" y="152" text-anchor="middle" font-size="16.5" font-weight="700" fill="#112f32">Managed Codex</text>
 <text x="293" y="173" text-anchor="middle" font-size="14" font-weight="400" fill="#435e75">Customer Operations</text>
 <path d="M293 187V709" stroke="#cad8e5" stroke-width="1.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="396" y="127" width="168" height="60" rx="8" fill="#f1f5f9" stroke="none"/>

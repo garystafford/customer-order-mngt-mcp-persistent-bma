@@ -13,7 +13,6 @@ cdk-outputs*.json
 logs/
 coverage/
 cdk.context.json
-services/plugin-bundle.json
 __pycache__/
 *.pyc
 *.p12

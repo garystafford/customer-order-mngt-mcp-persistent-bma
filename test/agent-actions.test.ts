@@ -1,3 +1,4 @@
+import { mcpResource } from '../services/mcp-config';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { test, type TestContext } from 'node:test';
@@ -13,7 +14,7 @@ const session: Session = {
 const env = {
   AWS_ACCESS_KEY_ID: 'OFFLINEKEY', AWS_SECRET_ACCESS_KEY: 'offline-secret',
   AWS_SESSION_TOKEN: 'offline-aws-session', BMA_AGENT_ID: 'agent_orders-1',
-  MCP_RESOURCE: require('../services/plugin-bundle.json').resource as string,
+  MCP_RESOURCE: mcpResource,
 };
 const orderId = 'ORD-1042';
 const reason = 'damaged packaging';

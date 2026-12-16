@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import type {CloudFormationCustomResourceEvent as Event} from 'aws-lambda';
 import {agentId,ApiError,reconcile,type Request} from '../services/saved-agent';
-import {savedAgentDefinition} from '../services/agent';
+import {savedAgentDefinition} from '../infra/agent-definition';
 
 const stack='arn:aws:cloudformation:us-east-1:123456789012:stack/test/unique';
 process.env.BMA_STACK_ID=stack;

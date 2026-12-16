@@ -23,7 +23,8 @@ class PluginZipTest(unittest.TestCase):
             (self.root / rel).parent.mkdir(parents=True)
             shutil.copyfile(ROOT / rel, self.root / rel)
         (entry,) = json.loads((ROOT / catalog).read_text())["plugins"]
-        self.plugin = self.root / entry["source"]["path"]
+        self.assertEqual(entry["source"], {"source": "local", "path": "./plugin"})
+        self.plugin = self.root / "plugin"
         shutil.copytree(ROOT / entry["source"]["path"], self.plugin)
         mapping = self.plugin / ".app.json"
         data = json.loads(mapping.read_text())
@@ -59,10 +60,9 @@ class PluginZipTest(unittest.TestCase):
             self.assertFalse(list((self.root / "dist").glob("*.zip")))
 
     def test_reproducible_plugin_root_and_source_parity(self):
-        (source,) = (ROOT / "plugin").glob("*/.mcp.json")
         expected = {
-            p.relative_to(source.parent).as_posix(): p.read_bytes()
-            for p in source.parent.glob("skills/*/SKILL.md")
+            p.relative_to(self.plugin).as_posix(): p.read_bytes()
+            for p in self.plugin.glob("skills/*/SKILL.md")
         }
         self.assertTrue(expected)
         for name in [".codex-plugin/plugin.json", ".app.json"]:
@@ -83,9 +83,8 @@ class PluginZipTest(unittest.TestCase):
         self.assertNotIn("mcpServers", manifest)
         app = json.loads(expected[".app.json"])
         self.assertEqual(set(app), {"apps"})
-        self.assertEqual(
-            app["apps"].keys(), json.loads(source.read_text())["mcpServers"].keys()
-        )
+        mcp = json.loads((ROOT / "config/mcp.json").read_text())
+        self.assertEqual(app["apps"].keys(), mcp["mcpServers"].keys())
         (registration,) = app["apps"].values()
         self.assertEqual(set(registration), {"id", "required"})
         self.assertRegex(registration["id"], r"^asdk_app_[A-Za-z0-9_-]+$")
@@ -103,34 +102,27 @@ class PluginZipTest(unittest.TestCase):
         self.build()
         self.assertEqual(archive.read_bytes(), first)
 
-    def test_marketplace_regenerates_without_aws_configuration(self):
-        generated = self.root / "generated"
-        script = "scripts/package-codex-plugin.py"
-        catalog = ".agents/plugins/marketplace.json"
-        for rel in [script, "web/favicon.svg"]:
-            (generated / rel).parent.mkdir(parents=True)
-            shutil.copyfile(ROOT / rel, generated / rel)
-        (skills,) = (ROOT / "plugin").glob("*/skills")
-        shutil.copytree(skills, generated / skills.relative_to(ROOT))
-        subprocess.run(
-            [sys.executable, script, "--app-id", "asdk_app_offline_test"],
-            cwd=generated,
-            check=True,
-            capture_output=True,
-        )
-        self.assertEqual(
-            (generated / catalog).read_bytes(), (ROOT / catalog).read_bytes()
-        )
-        target = generated / self.plugin.relative_to(self.root)
+    def test_edits_to_shared_skills_ship_without_a_copy_step(self):
+        skill = next(self.plugin.glob("skills/*/SKILL.md"))
+        skill.write_bytes(skill.read_bytes() + b"\nUpdated instruction.\n")
+        # The server configuration belongs outside the plugin and stays out of the ZIP.
+        config = self.root / "config/mcp.json"
+        config.parent.mkdir()
+        config.write_text('{"example": "private-server-setting"}')
+        self.build()
+        with ZipFile(next((self.root / "dist").glob("*.zip"))) as archive:
+            self.assertEqual(
+                archive.read(skill.relative_to(self.plugin).as_posix()), skill.read_bytes()
+            )
+            for name in archive.namelist():
+                self.assertNotIn(b"private-server-setting", archive.read(name))
 
-        def contents(folder):
-            return {
-                p.relative_to(folder): p.read_bytes()
-                for p in folder.rglob("*")
-                if p.is_file() and p.name != ".DS_Store"
-            }
-
-        self.assertEqual(contents(target), contents(self.plugin))
+    def test_rejects_a_different_marketplace_source(self):
+        catalog = self.root / ".agents/plugins/marketplace.json"
+        data = json.loads(catalog.read_text())
+        data["plugins"][0]["source"]["path"] = "./other"
+        catalog.write_text(json.dumps(data))
+        self.build(success=False)
 
     def test_workspace_override_only_changes_registered_app(self):
         for invalid in [
