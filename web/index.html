@@ -119,7 +119,10 @@
   </dialog>
   <dialog id="events" aria-labelledby="activity-title">
     <div class="between"><h2 id="activity-title">Activity</h2><button class="icon-btn" data-close aria-label="Close"><svg class="ico"><use href="#close"/></svg></button></div>
-    <p class="muted">Manual actions use the Orders REST API directly. Assistant tool calls appear in the chat.</p>
+    <div class="route-copy">
+      <div class="eyebrow">Access controls</div>
+      <p class="muted">The web Lambda calls the Orders REST API directly, bypassing the agent and MCP.</p>
+    </div>
     <div id="event-list"></div>
   </dialog>
   <dialog id="agent" aria-labelledby="agent-title">
@@ -133,6 +136,10 @@
           </div>
         </div>
         <p>Bedrock Managed Agents powered by OpenAI</p>
+        <div class="route-copy">
+          <div class="eyebrow">Workflows</div>
+          <p class="muted">Bedrock Managed Agents selects the tools. The worker Lambda calls them via MCP.</p>
+        </div>
         <div id="chat-status" role="status"></div>
       </div>
       <div id="conversation" role="log" aria-live="polite" aria-label="Assistant activity">

@@ -145,6 +145,11 @@ dialog p.muted{font-size:.9rem;margin:12px 0 22px}
 #new-chat{min-height:36px;padding:8px 12px;font-size:.84rem;color:var(--accent)}
 #chat-status:not(:empty){font-size:.84rem;margin-top:6px;color:var(--sub)}
 .agent-head p{font-size:.86rem;color:var(--sub);margin-top:4px}
+.route-copy{margin-top:17px}
+.route-copy .eyebrow{margin-bottom:6px}
+dialog .route-copy p.muted{margin:0;font-size:.9rem;line-height:1.48;text-wrap:balance}
+#events .route-copy{margin-bottom:20px}
+#events .route-copy p{text-wrap:pretty}
 #conversation{overflow:auto;padding:24px;display:flex;flex-direction:column;align-items:stretch;gap:22px;overscroll-behavior:contain}
 #agent-start{background:linear-gradient(140deg,#ebf8f1,#f4f8f7);padding:24px;border-radius:16px}
 #agent-start p{margin-top:11px;color:var(--sub);font-size:.94rem}
@@ -182,7 +187,14 @@ dialog p.muted{font-size:.9rem;margin:12px 0 22px}
   #agent-launch svg{display:none}
   #agent-presets button{font-size:.79rem;padding:6px 8px}
 }
-@media(max-height:600px){#agent-presets,.agent-head p,#agent-hint{display:none}#prompt{height:44px}.agent-head,#ask,#conversation{padding:10px 16px}.compose .between{justify-content:flex-end}}
+@media(max-height:600px){
+  #agent-presets,#agent-hint,.agent-head .route-copy .eyebrow{display:none}
+  .agent-head .route-copy{margin-top:6px}
+  .agent-head .route-copy p.muted{font-size:.8rem}
+  #prompt{height:44px}
+  .agent-head,#ask,#conversation{padding:10px 16px}
+  .compose .between{justify-content:flex-end}
+}
 
 .icons { position:absolute }
 
