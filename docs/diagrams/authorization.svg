@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="609" viewBox="0 0 960 609" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="660" viewBox="0 0 960 660" role="img" aria-labelledby="title description">
 <title id="title">Customer Order Management · Where each request is checked</title>
-<desc id="description">Cognito issues a scoped access token for each user. The web application checks sessions for direct requests. The web worker, the registered workspace app and local Codex each send the signed-in user’s access token directly to MCP. The ChatGPT sidebar calls open_orders with the connected employee’s token. The Orders REST API verifies the Lambda role and SigV4 signature, then checks tenant, assignment and permissions. Refund approval requires manager confirmation in the web app.</desc>
+<desc id="description">Cognito issues a scoped access token for each user. The web application checks sessions for direct requests. The web worker, the registered workspace app and local Codex each send the signed-in user’s access token directly to MCP. The ChatGPT sidebar calls open_orders with the connected employee’s token. The Orders REST API verifies the Lambda role and SigV4 signature, then checks tenant, assignment and permissions. Refund approval requires manager confirmation in the web app. The web Lambda checks the session and queries only the signed-in account’s call history.</desc>
 <g font-family="Arial, Helvetica, sans-serif">
-<rect x="0" y="0" width="960" height="609" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="0" y="0" width="960" height="660" rx="0" fill="#ffffff" stroke="none"/>
 <rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e" stroke="none"/>
 <text x="42" y="36" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">ORDERS  /  AUTHORIZATION</text>
 <text x="933" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#435e75">AWS   ·   us-east-1</text>
@@ -71,5 +71,8 @@
 <text x="499" y="510" text-anchor="start" font-size="16" font-weight="700" fill="#112f32">Manager</text>
 <text x="499" y="539" text-anchor="start" font-size="24" font-weight="700" fill="#00705e">200 OK</text>
 <text x="499" y="563" text-anchor="start" font-size="15" font-weight="400" fill="#435e75">Order assigned to this manager</text>
+<rect x="22" y="606" width="916" height="37" rx="8" fill="#e6f5f0"/>
+<text x="38" y="630" text-anchor="start" font-size="13" font-weight="700" fill="#00705e">TELEMETRY</text>
+<text x="170" y="630" text-anchor="start" font-size="15" font-weight="500" fill="#112f32">The web Lambda checks the session and queries only the signed-in account’s call history.</text>
 </g>
 </svg>

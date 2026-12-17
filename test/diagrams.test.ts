@@ -4,13 +4,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
-test('all nine diagrams and request steps match their source SVGs', () => {
+test('all ten diagrams and request steps match their source SVGs', () => {
   execFileSync(process.execPath, ['scripts/embed-diagrams.mjs', '--check']);
 });
 
 test('one plugin view offers both clients with the same plugin identity', () => {
   const html = readFileSync('web/index.html', 'utf8');
-  assert.deepEqual([...html.matchAll(/data-view="([^"]+)"/g)].map(m => m[1]), ['web','plugin','security']);
+  assert.deepEqual([...html.matchAll(/data-view="([^"]+)"/g)].map(m => m[1]), ['web','plugin','security','telemetry']);
   assert.deepEqual([...html.matchAll(/data-client="([^"]+)"/g)].map(m => m[1]), ['work','codex']);
   const readme = readFileSync('README.md', 'utf8');
   assert.doesNotMatch(html + readme, /(?:ChatGPT(?: Work)?|Codex) plugin(?: architecture|<|\*\*)/i);
@@ -45,6 +45,15 @@ test('the ChatGPT Work tab animates the sidebar and separate web handoff', () =>
   assert.match(sidebar, /Order ID only.*own session.*Cognito.*Only an assigned manager can confirm/s);
   assert.doesNotMatch(sidebar, /approve_refund|request_refund|Bedrock|Codex/);
   assert.match(readFileSync('docs/diagrams/authorization.svg','utf8'), /ChatGPT sidebar.*open_orders/s);
+});
+
+test('telemetry shows separate direct and sidebar writes and an account-scoped query', () => {
+  const html = readFileSync('web/index.html', 'utf8');
+  const diagram = html.split('<template id="av-telemetry">')[1].split('</template>')[0];
+  assert.equal((diagram.match(/data-flow-step=/g) ?? []).length,11);
+  assert.match(diagram,/Direct REST · get_order · 403.*Sidebar · open_orders · 200.*GET \/api\/telemetry.*hashed user ID.*50 events/s);
+  for (const name of ['web-architecture','work-architecture','codex-architecture','authorization'])
+    assert.match(readFileSync('docs/diagrams/'+name+'.svg','utf8'),/>TELEMETRY</);
 });
 
 test('web diagrams distinguish direct REST actions from assistant MCP requests', () => {
@@ -109,7 +118,7 @@ test('saved agent panel follows this web chat and clears on other views and clos
     setAttribute() {}
   }
   const nodes = Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m => [m[1], new Control()]));
-  const tabs = nodes.arch.children = ['web', 'plugin', 'security'].map(view => new Control({view}));
+  const tabs = nodes.arch.children = ['web', 'plugin', 'security', 'telemetry'].map(view => new Control({view}));
   nodes['av-client'].children = ['work', 'codex'].map(client => new Control({client}));
   nodes['av-mode'].children = [new Control(), new Control(), new Control()];
   for (const [, id] of html.matchAll(/<template id="([^"]+)"/g)) {

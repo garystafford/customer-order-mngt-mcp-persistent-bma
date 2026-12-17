@@ -112,7 +112,8 @@ class PluginZipTest(unittest.TestCase):
         self.build()
         with ZipFile(next((self.root / "dist").glob("*.zip"))) as archive:
             self.assertEqual(
-                archive.read(skill.relative_to(self.plugin).as_posix()), skill.read_bytes()
+                archive.read(skill.relative_to(self.plugin).as_posix()),
+                skill.read_bytes(),
             )
             for name in archive.namelist():
                 self.assertNotIn(b"private-server-setting", archive.read(name))

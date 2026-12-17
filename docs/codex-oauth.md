@@ -2,10 +2,10 @@
 
 **Customer Order Management 2.2.1** shares three skills for order review, refund requests and refund approval. First [deploy the backend and seed the demo users](build-plan.md#deploy-the-stacks). Then choose one installation per client.
 
-| Installation | Connection |
-| --- | --- |
+| Installation                                              | Connection                                                                                                                                                                                  |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [ChatGPT and managed Codex](#configure-another-workspace) | The [source manifest](../plugin/.codex-plugin/plugin.json) sets `apps` to [`./.app.json`](../plugin/.app.json). The required **Customer Operations** app handles the hosted OAuth callback. |
-| [Local Codex desktop and CLI](#local-codex) | The generated plugin connects directly to `customer_operations` using Cognito OAuth with PKCE and a loopback callback. It works without a workspace app. |
+| [Local Codex desktop and CLI](#local-codex)               | The generated plugin connects directly to `customer_operations` using Cognito OAuth with PKCE and a loopback callback. It works without a workspace app.                                    |
 
 The web assistant uses a [separate worker configuration](../config/mcp.json) and the web application’s own Cognito session. The [saved Bedrock agent](../README.md#saved-agent) uses the same skill instructions as the workspace plugin. The Orders API enforces record access for every client.
 
@@ -130,12 +130,12 @@ Check the tool activity for a fresh `list_orders` result. With the [seed data](.
 
 ### Independent checks
 
-| Command | What it checks |
-| --- | --- |
+| Command                                             | What it checks                                                                                                                                                                                                                  |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `node_modules/.bin/tsx scripts/test-codex-oauth.ts` | Checks the local configuration and any configured hosted callbacks offline. It reports unconfigured placeholders. Append `--hosted` to exercise hosted login after configuring the endpoint and registering the HTTPS callback. |
-| `python3 scripts/test-codex-tools.py` | Checks the signed-in local Codex installation and tool metadata for `customer_operations`. Use `--dashboard` only for the direct connection. |
-| `python3 scripts/test-codex-tools.py --workspace` | Checks the registered app and its tools using the configured private mapping. For a ZIP override or the public placeholder, use `python3 scripts/test-codex-tools.py --app-id "$APP_ID"`. |
-| `npm run identity:test -- --chatgpt --http` | Checks the deployed hosted callback, tokens and MCP permissions for both seeded accounts. It exchanges its own authorization code without signing the desktop user in. |
+| `python3 scripts/test-codex-tools.py`               | Checks the signed-in local Codex installation and tool metadata for `customer_operations`. Use `--dashboard` only for the direct connection.                                                                                    |
+| `python3 scripts/test-codex-tools.py --workspace`   | Checks the registered app and its tools using the configured private mapping. For a ZIP override or the public placeholder, use `python3 scripts/test-codex-tools.py --app-id "$APP_ID"`.                                       |
+| `npm run identity:test -- --chatgpt --http`         | Checks the deployed hosted callback, tokens and MCP permissions for both seeded accounts. It exchanges its own authorization code without signing the desktop user in.                                                          |
 
 If only skills appear locally, check `codex mcp list` for `customer_operations`, the enabled marketplace and its OAuth status. For workspace installs, check the app ID, connection and allowed actions. If a redirect fails, compare the client’s full callback URI with the Cognito allowlist. [Verify a read](#verify-the-plugin) in each client.
 

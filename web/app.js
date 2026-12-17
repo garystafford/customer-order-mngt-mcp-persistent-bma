@@ -47,6 +47,182 @@
 
   let linkedOrder = /^[?#]order=(ORD-[0-9]{4})$/.exec(location.search || location.hash)?.[1];
   let session, selected, pending, filter='all', busy=false, orders=[], events=[], expiry;
+  // Account activity is separate from chat history. Only the REST boundary is timed.
+  const telemetry = (() => {
+    const itemNode = (tag, text, cls) => el(tag, cls, text);
+    const labels = {direct:'Direct REST', assistant:'Web assistant', plugin:'MCP tool', sidebar:'Sidebar'};
+    const routes = {
+      list_orders:'GET /orders', open_orders:'GET /orders', get_order:'GET /orders/{id}',
+      request_refund:'POST /orders/{id}/refund', approve_refund:'POST /orders/{id}/approve',
+    };
+    const paths = {
+      direct:[['Orders workspace','Runs a direct request from the web app.'],['Web Lambda','Signs the REST request using your session identity.']],
+      assistant:[['Bedrock Managed Agents','Selects the tool for the web assistant.'],['Worker Lambda','Calls the selected tool via MCP.']],
+      plugin:[['MCP client','Calls the tool over an authenticated connection.']],
+      sidebar:[['Orders sidebar','Calls open_orders via MCP to read the order list without a model call.']],
+    };
+    const decision = e => e.status === 200 ? 'Allowed' : e.status === 403 ? 'Denied' : 'Error';
+    const time = ms => new Date(ms).toLocaleTimeString([], {hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    const source = $('source-filter'), outcome = $('decision-filter'), search = $('trace-filter');
+    const panel = $('telemetry-view'), list = $('feed-list'), detail = $('call-detail'), status = $('feed-status');
+    let events = [], selected, timer, generation = 0, paused = false, loaded = false, inFlight = false;
+
+    function describe(e) {
+      if (e && detail.querySelector('.call-id')?.textContent === e.traceId) return;
+      detail.replaceChildren(itemNode('h2','Call details'));
+      if (!e) {
+        detail.append(itemNode('p','Select a call to inspect its request path, REST time, and trace ID.','muted'));
+        return;
+      }
+      const result = decision(e);
+      detail.append(itemNode('code',e.tool,'detail-title'),itemNode('span',result+' · HTTP '+e.status,'result '+result),
+        itemNode('span',time(e.timestamp)+' · '+e.durationMs+' ms','detail-time'),itemNode('h3','Request path'));
+      const steps = itemNode('ol','','call-path');
+      const path = [...paths[e.source]];
+      if (e.source !== 'direct') path.push(['MCP Lambda','Validates the tool arguments and signs the REST request.']);
+      path.push(['Orders REST API',routes[e.tool]]);
+      for (const [name,description] of path) {
+        const item = itemNode('li','');
+        item.append(itemNode('b',name),itemNode(name === 'Orders REST API' ? 'code' : 'span',description));
+        steps.append(item);
+      }
+      const copy = itemNode('button','Copy ID');
+      copy.onclick = async () => {
+        try { await navigator.clipboard.writeText(e.traceId); copy.textContent = 'Copied'; }
+        catch { copy.textContent = 'Select the ID below to copy'; }
+      };
+      const title = itemNode('div','','feed-head');
+      title.append(itemNode('h3','Trace ID'),copy);
+      detail.append(steps,title,itemNode('code',e.traceId,'call-id'));
+    }
+
+    function render() {
+      const query = search.value.trim().toLowerCase();
+      const shown = events.filter(e => (!source.value || source.value === e.source)
+        && (!outcome.value || outcome.value === decision(e)) && (e.tool.includes(query) || e.traceId.includes(query)));
+      // Follow new calls until someone explicitly selects a row.
+      const pinned = shown.find(e => e.traceId === selected);
+      const current = pinned || shown[0];
+      selected = pinned?.traceId;
+      const totals = $('feed-totals');
+      totals.hidden = $('feed-labels').hidden = !shown.length;
+      const countLabel = shown.length === events.length ? events.length : shown.length+' of '+events.length;
+      totals.replaceChildren(itemNode('b',countLabel+(events.length === 1 ? ' call' : ' calls')));
+      for (const kind of ['Allowed','Denied','Error']) {
+        const count = shown.filter(e => decision(e) === kind).length;
+        totals.append(itemNode('span',count+' '+(kind === 'Error' && count !== 1 ? 'errors' : kind.toLowerCase()),kind));
+      }
+      const empty = $('feed-empty');
+      empty.hidden = !!shown.length;
+      if (loaded) empty.textContent = events.length ? 'No matching calls. Try another filter.'
+        : 'No calls yet. Refresh the order list, ask the assistant, or open the Orders sidebar.';
+      const focused = list.contains(document.activeElement) ? document.activeElement.dataset.id : null;
+      list.replaceChildren();
+      for (const e of shown) {
+        const row = itemNode('button','','feed-line');
+        row.dataset.id = e.traceId;
+        row.setAttribute('aria-pressed',String(e === current));
+        row.append(itemNode('span',time(e.timestamp)),itemNode('span',labels[e.source],'origin origin-'+e.source),
+          itemNode('code',e.tool),itemNode('span',decision(e)+' '+e.status,'result '+decision(e)),itemNode('span',e.durationMs+' ms'));
+        row.onclick = () => {
+          selected = e.traceId;
+          for (const other of list.children) other.setAttribute('aria-pressed',String(other === row));
+          describe(e);
+          if (matchMedia('(max-width: 960px)').matches) detail.scrollIntoView({block:'nearest'});
+        };
+        list.append(row);
+        if (focused === e.traceId) row.focus({preventScroll:true});
+      }
+      describe(current);
+    }
+
+    async function refreshFeed() {
+      clearTimeout(timer);
+      if (inFlight || panel.hidden || document.hidden || !session) return;
+      const version = generation;
+      inFlight = $('refresh-feed').disabled = true;
+      try {
+        const response = await fetch('/api/telemetry', {
+          cache:'no-store', credentials:'same-origin', signal:AbortSignal.timeout(10000),
+          headers:{'X-CSRF-Token':session.csrf},
+        });
+        if (version !== generation) return;
+        if (response.status === 401) return signedOut('Session changed or expired. Sign in again to continue.');
+        if (!response.ok) throw new Error('Telemetry unavailable');
+        const data = await response.json();
+        if (!Array.isArray(data.events)) throw new Error('Unexpected telemetry response');
+        if (version !== generation) return;
+        const changed = !loaded || JSON.stringify(data.events) !== JSON.stringify(events);
+        events = data.events;
+        loaded = true;
+        if (changed) render();
+        status.textContent = paused ? 'Paused' : 'Live · every 5s';
+        status.className = paused ? '' : 'live';
+      } catch {
+        if (version !== generation) return;
+        status.className = '';
+        status.textContent = loaded ? 'Refresh failed · showing previous calls' : 'Telemetry unavailable';
+        if (!loaded) $('feed-empty').textContent = 'Could not load recent calls. Try refreshing.';
+      } finally {
+        if (version === generation) {
+          inFlight = $('refresh-feed').disabled = false;
+          if (!paused && !document.hidden) timer = setTimeout(refreshFeed,5000);
+        }
+      }
+    }
+
+    function navigate() {
+      generation++;
+      clearTimeout(timer);
+      inFlight = paused = loaded = false;
+      events = [];
+      selected = undefined;
+      const open = Boolean(session) && location.hash === '#telemetry';
+      $('workspace').hidden = !session || open;
+      panel.hidden = !open;
+      $('activity-link').hidden = open;
+      source.value = outcome.value = search.value = '';
+      $('refresh-feed').disabled = false;
+      $('pause-feed').textContent = 'Pause';
+      status.className = status.textContent = '';
+      $('feed-empty').textContent = 'Loading recent calls…';
+      if (open) {
+        render();
+        refreshFeed();
+      } else {
+        list.replaceChildren();
+        detail.replaceChildren();
+        $('feed-totals').replaceChildren();
+      }
+    }
+    $('refresh-feed').onclick = refreshFeed;
+    $('pause-feed').onclick = () => {
+      paused = !paused;
+      $('pause-feed').textContent = paused ? 'Resume' : 'Pause';
+      clearTimeout(timer);
+      status.className = '';
+      status.textContent = paused ? 'Paused' : 'Refreshing…';
+      if (!paused) refreshFeed();
+    };
+    source.onchange = outcome.onchange = search.oninput = render;
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) clearTimeout(timer);
+      else if (!paused && !panel.hidden) refreshFeed();
+    });
+    return {navigate};
+  })();
+  let deferredList = false;
+  window.addEventListener('hashchange', () => {
+    if (!session) return;
+    telemetry.navigate();
+    window.scrollTo(0,0);
+    if (deferredList && !$('workspace').hidden) {
+      deferredList = false;
+      refresh();
+    }
+  });
+
   function notice(message='',failed=false) {
     $('notice').hidden = !message;
     $('notice').className = failed ? 'bad' : '';
@@ -59,6 +235,7 @@
     ++checkNumber;
     clearTimeout(expiry);
     session=selected=pending=null;
+    telemetry.navigate();
     delete window.customerOrders;
     orders=[]; events=[];
     document.querySelectorAll('dialog[open]').forEach(d=>d.close());
@@ -335,11 +512,14 @@
       tabs?.postMessage('check');
       $('reset-demo').hidden=data.group!=='Managers';
       $('startup').hidden=$('welcome').hidden=true;
-      $('workspace').hidden=$('signed-in').hidden=false;
+      $('signed-in').hidden=false;
+      telemetry.navigate();
       $('role').textContent=data.group==='Managers'?'Manager':'Representative';
       $('orders').append(el('p','empty','Loading orders…'));
       expiry=setTimeout(()=>signedOut('Your session expired. Sign in again to continue.'),data.expiresAt*1000-Date.now());
-      await refresh();
+      // A separate telemetry tab should not generate a list_orders event just by opening.
+      deferredList = $('workspace').hidden;
+      if (!deferredList) await refresh();
       let restored=false;
       try {
         restored=sessionStorage.getItem('customer-orders-reset')==='done';
@@ -373,6 +553,7 @@
     work: ['work-architecture', 'work-oauth', 'work-sidebar'],
     codex: ['codex-architecture', 'codex-oauth'],
     security: ['authorization'],
+    telemetry: ['telemetry'],
   };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let tab = tabs[0], client = clients[0], mode = 0, svg, name, zoom = 1, x = 0, y = 0, drag;

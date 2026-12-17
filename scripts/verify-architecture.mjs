@@ -205,7 +205,12 @@ async function verify(model) {
   assert.equal(grants('sqs:SendMessage').length,1);
   assert.ok(grants('dynamodb:DeleteItem').some(p=>
     p.Condition?.['ForAllValues:StringLike']?.['dynamodb:LeadingKeys']?.join(',')==='cleanup#*'));
-  assert.equal(of('DynamoDB::Table').length,2);
+  assert.equal(of('DynamoDB::Table').length,3);
+  const telemetry = of('DynamoDB::Table').find(t=>t.KeySchema?.[0]?.AttributeName==='owner');
+  assert.equal(telemetry?.TimeToLiveSpecification?.AttributeName,'expiresAt');
+  assert.equal(telemetry?.TimeToLiveSpecification?.Enabled,true);
+  assert.ok(vars(mcp).TELEMETRY_TABLE && vars(backend).TELEMETRY_TABLE);
+  assert.ok(routes.some(r=>r.RouteKey==='GET /api/telemetry'));
   assert.ok(of('DynamoDB::Table').some(t=>t.TimeToLiveSpecification?.AttributeName==='expiresAt'));
   console.log(name,'passed. Private UI, OAuth code flow, saved Bedrock agent, isolated deployment and worker roles, authenticated MCP, signed direct and agent REST paths and session controls match.');
 }

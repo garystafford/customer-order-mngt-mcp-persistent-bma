@@ -3,7 +3,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const file = new URL('../web/index.html',import.meta.url);
 const html = readFileSync(file,'utf8');
-const names = ['web-architecture','web-direct','web-request','work-architecture','work-oauth','work-sidebar','codex-architecture','codex-oauth','authorization'];
+const names = ['web-architecture','web-direct','web-request','work-architecture','work-oauth','work-sidebar','codex-architecture','codex-oauth','authorization','telemetry'];
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 const diagrams = [...readme.matchAll(/!\[[^\]]*\]\(docs\/diagrams\/([a-z-]+)\.svg\)/g)].map(match => match[1]);
 assert.deepEqual(diagrams.sort(), [...names].sort(), 'The README and viewer must use the same diagrams');
@@ -11,7 +11,7 @@ const templates = names.map(name=>{
   const url = new URL('../docs/diagrams/'+name+'.svg',import.meta.url);
   let source = readFileSync(url,'utf8').trim();
   assert(source.startsWith('<svg ') && !/<(script|foreignObject|image|use|style)\b|\son\w+=|href\s*=/i.test(source));
-  if (/direct|request|oauth|sidebar/.test(name)) {
+  if (/direct|request|oauth|sidebar|telemetry/.test(name)) {
     let steps = 0;
     source = source.replace(/<path d="M[\d.]+ [\d.]+ L[\d.]+ [\d.]+" [^>]*stroke-width="1\.9"[^>]*\/>\s*<path transform="[^>]*\/>\s*(?:<rect [^>]*\/>\s*)?<text [^>]*>[^<]+<\/text>/g, row=>{
       steps++;

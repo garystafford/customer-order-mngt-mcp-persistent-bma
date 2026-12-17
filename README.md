@@ -1,6 +1,6 @@
 # Customer Order Management
 
-[Architecture](#architecture) · [Shared plugin](#one-plugin-for-chatgpt-work-and-codex) · [Codex](#codex-architecture) · [ChatGPT Work](#plugin-flow-in-chatgpt-work) · [Sidebar](#chatgpt-sidebar) · [Demo identities](#demo-identities) · [Authentication](#credentials-and-authentication) · [Run the demo](#run-the-demo) · [Follow-ups](#try-a-follow-up) · [Setup](#initial-setup) · [Verification](#verify-an-existing-deployment)
+[Architecture](#architecture) · [Telemetry](#watch-calls-in-telemetry-new-feature-in-221) · [Shared plugin](#one-plugin-for-chatgpt-work-and-codex) · [Codex](#codex-architecture) · [ChatGPT Work](#plugin-flow-in-chatgpt-work) · [Sidebar](#chatgpt-sidebar) · [Demo identities](#demo-identities) · [Authentication](#credentials-and-authentication) · [Run the demo](#run-the-demo) · [Follow-ups](#try-a-follow-up) · [Setup](#initial-setup) · [Verification](#verify-an-existing-deployment) · [Changelog](CHANGELOG.md)
 
 A custom web assistant, ChatGPT and Codex share three order-management skills and an AWS-hosted Model Context Protocol (MCP) server. The Orders REST API applies the same access rules to every client. Sign in as a manager to see seven orders, then as a representative to see six. The missing order illustrates where the API enforces assignment.
 
@@ -34,13 +34,13 @@ The [source skills](plugin/skills), [AWS infrastructure](infra), [Lambda handler
 
 The Orders REST API runs behind Amazon API Gateway. It checks the user’s tenant, role and assignment on every request. The client determines how a request reaches that API.
 
-| Starting point                                                                            | How an order lookup works                                                                                                                                                  |
-| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Web application](#direct-request)                                                        | The web Lambda checks the browser session and signs the REST request directly.                                                                                             |
-| [Web assistant](#web-assistant-flow)                                                      | A Lambda worker validates each tool request from Amazon Bedrock Managed Agents and calls the Model Context Protocol (MCP) server with the web user’s Cognito access token. |
-| [ChatGPT Work](#plugin-flow-in-chatgpt-work) or managed [Codex](#codex-architecture)      | The registered **Customer Operations** app calls the MCP server with the connected user’s access token.                                                                    |
-| [Local Codex](#install-and-sign-in)                                                       | Codex calls the same MCP server directly with the Cognito access token for `customer_operations`.                                                                          |
-| [ChatGPT sidebar](#chatgpt-sidebar)                                                       | ChatGPT opens the dashboard from the MCP server and calls `open_orders` for the connected user. Search and filters run locally. No prompt or model call is needed.         |
+| Starting point                                                                       | How an order lookup works                                                                                                                                                  |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Web application](#direct-request)                                                   | The web Lambda checks the browser session and signs the REST request directly.                                                                                             |
+| [Web assistant](#web-assistant-flow)                                                 | A Lambda worker validates each tool request from Amazon Bedrock Managed Agents and calls the Model Context Protocol (MCP) server with the web user’s Cognito access token. |
+| [ChatGPT Work](#plugin-flow-in-chatgpt-work) or managed [Codex](#codex-architecture) | The registered **Customer Operations** app calls the MCP server with the connected user’s access token.                                                                    |
+| [Local Codex](#install-and-sign-in)                                                  | Codex calls the same MCP server directly with the Cognito access token for `customer_operations`.                                                                          |
+| [ChatGPT sidebar](#chatgpt-sidebar)                                                  | ChatGPT opens the dashboard from the MCP server and calls `open_orders` for the connected user. Search and filters run locally. No prompt or model call is needed.         |
 
 The MCP Lambda signs its own requests to the Orders API. The web Lambda and MCP Lambda use separate IAM roles and include the verified user ID and group in the signature. The business API applies the same record checks to both callers.
 
@@ -54,6 +54,7 @@ Sign in to the web application and open **Architecture** in the header.
 - **Plugin → ChatGPT Work** shows the shared plugin and its registered app. Compare **Chat request** with **ChatGPT sidebar** to see which steps require a model.
 - **Plugin → Codex** follows a managed workspace lookup through the same app registration.
 - **Security & authorization** shows where the services check the caller and the user’s access to an order.
+- **Telemetry** follows a denied order lookup and a successful sidebar refresh through the two Lambdas, the telemetry table, and the signed-in browser.
 
 The **Web application** architecture diagram includes a **Saved Bedrock agent** panel with the name, ID and model from your deployment. **Current conversation** shows the chat state and application chat ID. These live values stay out of the SVG download.
 
@@ -103,12 +104,12 @@ The command `npm run identity:seed` creates the local `.env.demo-users` file. Us
 
 The web assistant uses the same three files in [`plugin/skills/`](plugin/skills). CDK reads them during synthesis and saves their instructions on the Bedrock agent at deployment. The [worker’s MCP configuration](config/mcp.json) gets the server URL from the AWS deployment. The worker sends the access token to the MCP server and returns only the tool result to Bedrock.
 
-| Component                | Configuration                                                 | When it is needed                                            |
-| ------------------------ | ------------------------------------------------------------- | ------------------------------------------------------------ |
-| Workspace plugin         | `.app.json` references the registered Customer Operations app | When packaging a ZIP or importing a private marketplace      |
-| Cognito OAuth client     | `CodexClientId` and the hosted redirect URI                   | When connecting the registered app to the MCP server         |
-| Local Codex              | `config/codex-mcp.json` supplies the direct MCP settings      | When generating the local marketplace                        |
-| Web assistant            | `config/mcp.json` points to the deployed MCP server           | When deploying the web app                                   |
+| Component            | Configuration                                                 | When it is needed                                       |
+| -------------------- | ------------------------------------------------------------- | ------------------------------------------------------- |
+| Workspace plugin     | `.app.json` references the registered Customer Operations app | When packaging a ZIP or importing a private marketplace |
+| Cognito OAuth client | `CodexClientId` and the hosted redirect URI                   | When connecting the registered app to the MCP server    |
+| Local Codex          | `config/codex-mcp.json` supplies the direct MCP settings      | When generating the local marketplace                   |
+| Web assistant        | `config/mcp.json` points to the deployed MCP server           | When deploying the web app                              |
 
 For **ChatGPT Work and managed Codex**, [register the app and its HTTPS callback](docs/codex-oauth.md#configure-another-workspace). [Package a ZIP](docs/codex-oauth.md#rebuild) with `npm run plugin:zip -- --app-id "$APP_ID"` to write `dist/customer-order-management-2.2.1.zip` without changing the public mapping. Alternatively, [import the marketplace from a private GitHub repository](docs/codex-oauth.md#private-github-import) after setting your app ID in that copy.
 
@@ -119,7 +120,7 @@ For **[local Codex](#install-and-sign-in)**, `npm run plugin:local` generates a 
 | Access path            | Credential and authentication method                                                                                                                                                                                                        |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Web application        | Cognito issues the access token through the same OAuth flow. The server stores it and gives the browser a Secure, HttpOnly session cookie.                                                                                                  |
-| Customer Operations    | The connected account authorizes ChatGPT and managed Codex to call MCP. The sidebar receives authorized order data through ChatGPT. The access token stays out of the dashboard.                                                         |
+| Customer Operations    | The connected account authorizes ChatGPT and managed Codex to call MCP. The sidebar receives authorized order data through ChatGPT. The access token stays out of the dashboard.                                                            |
 | MCP endpoint           | API Gateway and the MCP Lambda check the bearer access token’s issuer, expiry, audience, invoke scope, client, token type and group.                                                                                                        |
 | Orders REST API        | The web and MCP Lambdas each sign REST requests with their own IAM credentials, including the verified user ID and group in the signature. The Orders API checks order assignments, the user’s role and any required approval confirmation. |
 | Bedrock Managed Agents | The worker signs Bedrock requests using its execution role. Bedrock receives tool results without the user’s access token.                                                                                                                  |
@@ -153,6 +154,31 @@ A web sign-in lasts up to ten minutes. The assistant needs more than 210 seconds
 Wait for all users and assistant jobs to finish. Sign in as the **manager**, choose **Reset demo** next to Refresh, then **Reset all orders**. This replaces the seven shared synthetic orders in one DynamoDB transaction. ORD-1042 and ORD-1088 return to their original state, ORD-1067 is pending again, and previous approval confirmations no longer work. Ask other users to refresh their tabs. New or still-running requests can change the data again.
 
 The web application checks the manager session, origin and CSRF token before invoking a dedicated reset Lambda. It can write only the seven fixture keys and checks their existing assignments. The reset ends the manager’s current chat and leaves other users’ chats alone. It runs outside MCP. **New chat** alone leaves orders and refunds unchanged. Deploy the updated operations stack before publishing the web assets.
+
+### Watch calls in Telemetry (new feature in 2.2.1)
+
+[![A direct order lookup returns 403 and an MCP sidebar load returns 200. Both Lambdas write call metadata to DynamoDB. The web app queries only the signed-in account’s history.](docs/diagrams/telemetry.svg)](docs/diagrams/telemetry.svg)
+
+To compare the two paths, sign in as the representative and use the same account for the connected app. Ask the web assistant to look up `ORD-1099`, then refresh the Orders sidebar. In Telemetry, look for a denied `get_order` under **Web assistant** and an allowed `open_orders` under **Sidebar**. The diagram illustrates a direct lookup of the same restricted order. The API enforces the same assignment check on both paths.
+
+For an assistant call, Bedrock Managed Agents selects the tool and the worker Lambda calls MCP. The MCP Lambda signs and times the Orders REST request. To match a sidebar event to the service logs, copy its trace ID. The feed shows the launcher name `open_orders`, while the REST logs show the underlying `list_orders` operation.
+
+Open **Telemetry** in the header, or choose **Activity → Open telemetry in a new tab** to watch the workspace alongside the feed. The Activity panel keeps the current tab’s history. Telemetry refreshes every five seconds while visible and shows up to 50 calls from the last 15 minutes across sessions for the same Cognito account.
+
+Filter by source or outcome, search by operation or trace ID, and select a call to see its REST route, status, duration, and request path. The path describes how the operation runs. REST time covers signing, sending, and reading the response. It excludes model time and telemetry storage.
+
+| Source        | What appears                                                                                                                                      |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Direct REST   | The web Lambda lists orders, checks details, or handles a refund. A manager confirmation also reads the order before issuing a confirmation code. |
+| Web assistant | The worker Lambda calls a tool selected by Bedrock Managed Agents using the web OAuth client.                                                     |
+| MCP tool      | A connected client calls a conversational tool. ChatGPT and Codex can share a registration.                                                       |
+| Sidebar       | Opening or refreshing the dashboard calls `open_orders`. The MCP Lambda uses `list_orders` to sign `GET /orders`.                                 |
+
+Local filters, tool discovery, and administrative resets make no Orders REST calls. A denied request that reaches the Orders API appears with HTTP 403. Requests rejected before the REST call produce no entry.
+
+The web and MCP Lambdas write only call metadata to a dedicated DynamoDB table. The web Lambda checks the session cookie and the current tab’s session token on `GET /api/telemetry`, then queries the partition for the hashed Cognito subject. Prompts, order IDs, refund reasons, confirmations, credentials, and response bodies stay out of the table. Queries exclude expired rows even while DynamoDB TTL deletion is pending. Writes are best effort, so the feed can have gaps.
+
+Run `npm run telemetry:test` with Playwright Chromium or `CHROME_BIN` for offline browser checks. To enable collection in an existing environment, deploy the operations stack before publishing the web assets. Only new calls are recorded.
 
 ## Web assistant flow
 
@@ -313,7 +339,8 @@ To compare the two paths in CloudWatch, copy a trace ID from each example in [Ru
 | Command                                     | What it checks                                                                                                                          |
 | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `npm run check`                             | Local TypeScript, tests and CDK synthesis                                                                                               |
-| `npm run agent:verify`                     | Read-only comparison of the deployed agent, stack outputs, skill instructions, response schema and ownership metadata                     |
+| `npm run telemetry:test`                    | Offline browser checks for filtering, polling, error recovery, session expiry, and the telemetry diagram                                |
+| `npm run agent:verify`                      | Read-only comparison of the deployed agent, stack outputs, skill instructions, response schema and ownership metadata                   |
 | `npm run identity:http`                     | Both accounts through the Cognito hosted login form and signed JWT checks                                                               |
 | `npm run identity:test -- --chatgpt --http` | Validates the [hosted callback and MCP access](docs/codex-oauth.md#verify-the-plugin) without signing you into ChatGPT                  |
 | `npm run demo:test -- --ui`                 | Private assets, role boundaries, session isolation and logout                                                                           |
@@ -327,6 +354,6 @@ The [deployment runbook](docs/build-plan.md) covers updates, credentials, troubl
 
 ## Verify the AWS architecture
 
-Run `npm run architecture:verify` after deployment. It checks the selected account against the role ARN in `cdk-outputs-all.json`, then reads the three CloudFormation templates. The checks cover OAuth, API Gateway authorization, IAM, the Bedrock worker, private storage and conversation cleanup.
+Run `npm run architecture:verify` after deployment. It checks the selected account against the role ARN in `cdk-outputs-all.json`, then reads the three CloudFormation templates. The checks cover OAuth, API Gateway authorization, IAM, the Bedrock worker, private storage, conversation cleanup, and the telemetry table and route.
 
 Use a dedicated CDK output directory for each concurrent deployment. Review and deploy the same assembly. Even a partial build packages each Node.js Lambda separately. Each package contains its compiled entry point. The MCP Lambda also includes the sidebar dashboard in `orders.html`. Tests reject unexpected files and directories.

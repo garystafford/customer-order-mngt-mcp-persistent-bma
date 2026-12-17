@@ -60,6 +60,18 @@ test('only the web and MCP roles can invoke the four IAM-protected Orders REST r
   assert.deepEqual(web.env.SITE_URL, mcp.env.ORDERS_WEB_ORIGIN);
   assert.equal(worker.env.ORDERS_URL, undefined);
   assert.deepEqual(worker.env.MCP_RESOURCE, mcp.env.MCP_RESOURCE);
+  const telemetry = template.getResourceId('AWS::DynamoDB::Table', { Properties: {
+    KeySchema: [{AttributeName:'owner',KeyType:'HASH'}, {AttributeName:'eventKey',KeyType:'RANGE'}],
+    TimeToLiveSpecification:{AttributeName:'expiresAt',Enabled:true},
+  } });
+  assert.deepEqual(web.env.TELEMETRY_TABLE, {Ref:telemetry});
+  assert.deepEqual(mcp.env.TELEMETRY_TABLE, {Ref:telemetry});
+  assert.deepEqual(mcp.env.WEB_CLIENT_ID,web.env.CLIENT_ID);
+  assert.equal(worker.env.TELEMETRY_TABLE,undefined);
+  const permissions = Object.values(template.findResources('AWS::IAM::Policy')).flatMap(({Properties}) =>
+    Properties.PolicyDocument.Statement.filter((s:any)=>JSON.stringify(s.Resource).includes(telemetry))
+      .map((s:any)=>[Properties.Roles[0].Ref,...[s.Action].flat().sort()]));
+  assert.deepEqual(permissions.sort(),[[web.role,'dynamodb:PutItem','dynamodb:Query'],[mcp.role,'dynamodb:PutItem']].sort());
   const [api] = web.env.ORDERS_URL['Fn::GetAtt'];
   const routes = ['GET /orders', 'GET /orders/{id}', 'POST /orders/{id}/refund', 'POST /orders/{id}/approve'];
   const attached = Object.values(template.findResources('AWS::ApiGatewayV2::Route'))
@@ -88,7 +100,7 @@ test('adding the manager reset keeps each deployed application route on its orig
   const keys = [
     'GET /auth/login', 'GET /auth/callback', 'POST /auth/logout', 'GET /api/me',
     'POST /api/tool', 'POST /api/confirm', 'POST /api/chat', 'GET /api/chat/{jobId}',
-    'GET /', 'GET /{asset}', 'GET /auth/signed-out', 'POST /api/reset', 'POST /api/chat/new',
+    'GET /', 'GET /{asset}', 'GET /auth/signed-out', 'POST /api/reset', 'POST /api/chat/new', 'GET /api/telemetry',
   ];
   keys.forEach((key, i) => assert.equal(routes['SiteRoute' + i].Properties.RouteKey, key));
 });

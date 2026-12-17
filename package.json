@@ -25,6 +25,7 @@
     "aws:verify": "node scripts/aws-env.mjs node scripts/verify-aws.mjs",
     "demo:trace": "node scripts/aws-env.mjs node scripts/trace.mjs",
     "sidebar:preview": "tsx scripts/preview-sidebar.ts",
+    "telemetry:test": "tsx scripts/verify-telemetry.ts",
     "sidebar:test": "tsx scripts/verify-sidebar.ts",
     "plugin:configure": "tsx scripts/validate-plugin.ts --configure",
     "prebuild": "npm run plugin:build",

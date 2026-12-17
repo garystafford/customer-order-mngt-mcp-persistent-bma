@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="872" viewBox="0 0 960 872" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="923" viewBox="0 0 960 923" role="img" aria-labelledby="title description">
 <title id="title">Customer Order Management · Web Application Architecture</title>
-<desc id="description">Cognito signs in the user. For manual actions, the web Lambda signs a direct request to the Orders REST API. The saved Bedrock agent holds the model, instructions from the three shared skills, response schema and IAM role. The worker starts a session by agent_id and reuses it for this chat. Each message starts a separate worker job. The worker calls MCP with the current user’s OAuth token and returns only the tool result to Bedrock. New chat ends the conversation and keeps the user signed in. An encrypted SQS message schedules cleanup at sign-in expiry. MCP signs a request to the same REST API. The API checks permissions for each user.</desc>
+<desc id="description">Cognito signs in the user. For manual actions, the web Lambda signs a direct request to the Orders REST API. The saved Bedrock agent holds the model, instructions from the three shared skills, response schema and IAM role. The worker starts a session by agent_id and reuses it for this chat. Each message starts a separate worker job. The worker calls MCP with the current user’s OAuth token and returns only the tool result to Bedrock. New chat ends the conversation and keeps the user signed in. An encrypted SQS message schedules cleanup at sign-in expiry. MCP signs a request to the same REST API. The API checks permissions for each user. The web and MCP Lambdas record REST outcomes and timing in a separate DynamoDB table.</desc>
 <g font-family="Arial, Helvetica, sans-serif">
-<rect x="0" y="0" width="960" height="872" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="0" y="0" width="960" height="923" rx="0" fill="#ffffff" stroke="none"/>
 <rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e" stroke="none"/>
 <text x="42" y="36" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">CUSTOMER ORDER MANAGEMENT</text>
 <text x="933" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#435e75">AWS   ·   us-east-1</text>
@@ -151,5 +151,8 @@
 <text x="687" y="774" font-size="16" font-weight="700" fill="#112f32">New chat</text>
 <text x="656" y="796" font-size="14.5" fill="#435e75">Clear context and stay signed in.</text>
 <text x="26" y="849" text-anchor="start" font-size="16" font-weight="500" fill="#112f32">When sign-in expires, a delayed Amazon SQS message tells the worker to delete the Bedrock session.</text>
+<rect x="22" y="869" width="916" height="37" rx="8" fill="#e6f5f0"/>
+<text x="38" y="893" text-anchor="start" font-size="13" font-weight="700" fill="#00705e">TELEMETRY</text>
+<text x="170" y="893" text-anchor="start" font-size="15" font-weight="500" fill="#112f32">The web and MCP Lambdas record REST outcomes and timing in a separate DynamoDB table.</text>
 </g>
 </svg>

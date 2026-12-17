@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { randomUUID } from 'node:crypto';
-import { DynamoDBDocumentClient, ScanCommand } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, PutCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
 import type {
   APIGatewayProxyEventV2WithIAMAuthorizer as OrdersEvent, APIGatewayProxyEventV2WithJWTAuthorizer as Event,
 } from 'aws-lambda';
@@ -16,7 +16,7 @@ const dashboardRead = { jsonrpc: '2.0', id: 1, method: 'resources/read', params:
 const dashboardList = { jsonrpc: '2.0', id: 1, method: 'resources/list' };
 const settings = {
   resource: 'https://gateway.example.test/mcp', issuer: 'https://issuer.example.test/pool',
-  clients: ['local', 'web'], origins: ['https://app.example.test'], ordersUrl: 'https://orders.example.test',
+  webClientId: 'web', clients: ['local', 'web'], origins: ['https://app.example.test'], ordersUrl: 'https://orders.example.test',
   region: 'us-east-1',
   sidebar: { html: '<!doctype html><html><body>Orders</body></html>', webOrigin: 'https://orders-ui.example.test' },
 };
@@ -54,6 +54,33 @@ function setup() {
   }, { accessKeyId: 'test', secretAccessKey: 'test' });
   return { handler, requests };
 }
+
+test('records each validated MCP call with its own source and no refund arguments', async t => {
+  const env = { ...process.env };
+  t.after(() => { process.env = env; });
+  process.env.TELEMETRY_TABLE = 'activity';
+  const rows: any[] = [];
+  t.mock.method(DynamoDBDocumentClient.prototype, 'send', async (cmd: PutCommand) => {
+    assert.ok(cmd instanceof PutCommand);
+    rows.push(cmd.input.Item);
+    return {};
+  });
+  const {handler,requests} = setup();
+  await handler(event(dashboardRead));
+  await handler(event(rpc('list_orders'), {client_id:'web'}));
+  await handler(event(rpc('list_orders')));
+  await handler(event(rpc('open_orders')));
+  await handler(event(rpc('request_refund',{orderId:'ORD-1042',reason:'private reason'})));
+  await handler(event(rpc('approve_refund',{orderId:'ORD-1042'})));
+  await handler(event(rpc('get_order',{orderId:'ORD-1000'})));
+  await handler(event(rpc('list_orders'), {client_id:'unknown'}));
+  assert.deepEqual(rows.map(row=>[row.source,row.tool,row.status]),[
+    ['assistant','list_orders',200], ['plugin','list_orders',200], ['sidebar','open_orders',200],
+    ['plugin','request_refund',200], ['plugin','approve_refund',403], ['plugin','get_order',502],
+  ]);
+  assert.deepEqual(rows.map(r=>r.traceId),requests.map(r=>r.headers.get('x-demo-trace')));
+  assert.doesNotMatch(JSON.stringify(rows), /ORD-|private reason|test-secret|confirmationId/);
+});
 
 test('stateless Streamable HTTP initialization, notification and tool discovery work without a session ID', async () => {
   const { handler, requests } = setup();

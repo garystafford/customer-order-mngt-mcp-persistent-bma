@@ -4,6 +4,7 @@ import { defaultProvider } from '@aws-sdk/credential-provider-node';
 import { HttpRequest } from '@smithy/protocol-http';
 import { SignatureV4 } from '@smithy/signature-v4';
 import type { OrderRequest, Principal, OrderResult } from './order-actions';
+import { recordCall } from './telemetry';
 
 export type Credentials = ConstructorParameters<typeof SignatureV4>[0]['credentials'];
 
@@ -35,7 +36,7 @@ export function createOrdersClient(
   }
   const signer = new SignatureV4({ credentials, service: 'execute-api', region: config.region, sha256: Sha256 });
 
-  return async (user: Principal, request: OrderRequest): Promise<OrderResult> => {
+  return async (user: Principal, request: OrderRequest, source: 'assistant' | 'plugin' | 'sidebar' = 'plugin'): Promise<OrderResult> => {
     const { path, payload } = route(request);
     const traceId = randomUUID();
     const method = payload ? 'POST' : 'GET';
@@ -43,6 +44,7 @@ export function createOrdersClient(
     const body = payload ? JSON.stringify(payload) : undefined;
     let status = 502;
     let data: OrderResult['data'] = { error: 'ORDERS_UNAVAILABLE', message: 'Orders service unavailable' };
+    const started = performance.now();
     try {
       const signed = await signer.sign(new HttpRequest({
         hostname: orders.hostname, protocol: orders.protocol, path: url.pathname, method, body,
@@ -63,6 +65,10 @@ export function createOrdersClient(
     } catch {
       // Never print exceptions that could include signing headers or payloads.
     }
+    const durationMs = Math.round(performance.now() - started);
+    // The sidebar launcher reads the same list as list_orders. Keep the actual REST operation in logs.
+    const origin = service === 'web' ? 'direct' : source;
+    await recordCall(user.sub, origin, origin === 'sidebar' ? 'open_orders' : request.name, traceId, status, durationMs);
     console.info(JSON.stringify({ service, transport: 'rest', traceId, tool: request.name, status }));
     return { status, data, traceId, isError: status >= 400,
       ...(service === 'web' ? { route: method + ' ' + path } : {}),

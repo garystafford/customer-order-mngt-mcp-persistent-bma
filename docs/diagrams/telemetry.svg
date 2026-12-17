@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="790" viewBox="0 0 960 790" role="img" aria-labelledby="title description">
+<title id="title">Customer Order Management · Telemetry</title>
+<desc id="description">The web Lambda and MCP Lambda record Orders REST API attempts in a dedicated DynamoDB table. The web Lambda checks the session and returns recent calls for the signed-in account.</desc>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="960" height="790" rx="0" fill="white"/>
+<rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e"/>
+<text x="42" y="36" text-anchor="start" font-size="13" font-weight="700" fill="#00705e">CUSTOMER ORDER MANAGEMENT   /   TELEMETRY</text>
+<text x="930" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#435e75">AWS  ·  us-east-1</text>
+<text x="24" y="75" text-anchor="start" font-size="29" font-weight="700" fill="#112f32">From REST call to account history</text>
+<text x="25" y="103" text-anchor="start" font-size="16" font-weight="400" fill="#435e75">Each Lambda times the REST call it signs. The web app reads both sources through one authenticated endpoint.</text>
+<rect x="22" y="123" width="168" height="56" rx="8" fill="#123c39"/>
+<text x="106" y="146" text-anchor="middle" font-size="16" font-weight="700" fill="white">Orders web app</text>
+<text x="106" y="166" text-anchor="middle" font-size="14" font-weight="400" fill="#d9f3ed">Signed-in browser</text>
+<path d="M106 179V721" stroke="#cad8d5" stroke-width="1.4" fill="none"/>
+<rect x="209" y="123" width="168" height="56" rx="8" fill="#eff5f4"/>
+<text x="293" y="146" text-anchor="middle" font-size="16" font-weight="700" fill="#112f32">Web Lambda</text>
+<text x="293" y="166" text-anchor="middle" font-size="14" font-weight="400" fill="#435e75">Direct requests</text>
+<path d="M293 179V721" stroke="#cad8d5" stroke-width="1.4" fill="none"/>
+<rect x="396" y="123" width="168" height="56" rx="8" fill="#eff5f4"/>
+<text x="480" y="146" text-anchor="middle" font-size="16" font-weight="700" fill="#112f32">MCP Lambda</text>
+<text x="480" y="166" text-anchor="middle" font-size="14" font-weight="400" fill="#435e75">Tools and sidebar</text>
+<path d="M480 179V721" stroke="#cad8d5" stroke-width="1.4" fill="none"/>
+<rect x="583" y="123" width="168" height="56" rx="8" fill="#eff5f4"/>
+<text x="667" y="146" text-anchor="middle" font-size="16" font-weight="700" fill="#112f32">Orders REST API</text>
+<text x="667" y="166" text-anchor="middle" font-size="14" font-weight="400" fill="#435e75">Order permissions</text>
+<path d="M667 179V721" stroke="#cad8d5" stroke-width="1.4" fill="none"/>
+<rect x="770" y="123" width="168" height="56" rx="8" fill="#123c39"/>
+<text x="854" y="146" text-anchor="middle" font-size="16" font-weight="700" fill="white">DynamoDB</text>
+<text x="854" y="166" text-anchor="middle" font-size="14" font-weight="400" fill="#d9f3ed">Telemetry table</text>
+<path d="M854 179V721" stroke="#cad8d5" stroke-width="1.4" fill="none"/>
+<rect x="22" y="189" width="916" height="37" rx="8" fill="#e6f5f0"/>
+<text x="38" y="213" text-anchor="start" font-size="13" font-weight="700" fill="#00705e">DIRECT REST</text>
+<text x="170" y="213" text-anchor="start" font-size="15" font-weight="500" fill="#112f32">A representative tries to read an order outside their assignment.</text>
+<path d="M106 258 L293 258" stroke="#2456b5" stroke-width="1.9" fill="none"/>
+<path transform="translate(293 258) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<text x="199.5" y="251" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2456b5">POST /api/tool</text>
+<path d="M293 293 L667 293" stroke="#2456b5" stroke-width="1.9" fill="none"/>
+<path transform="translate(667 293) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<rect x="378.0" y="271" width="204" height="19" rx="0" fill="white"/>
+<text x="480.0" y="286" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2456b5">GET /orders/{id} · SigV4</text>
+<path d="M667 328 L293 328" stroke="#2456b5" stroke-width="1.9" fill="none" stroke-dasharray="5 5"/>
+<path transform="translate(293 328) rotate(180)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<rect x="378.0" y="306" width="204" height="19" rx="0" fill="white"/>
+<text x="480.0" y="321" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2456b5">403 Forbidden · trace ID</text>
+<path d="M293 363 L854 363" stroke="#00705e" stroke-width="1.9" fill="none"/>
+<path transform="translate(854 363) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<rect x="411.5" y="341" width="324" height="19" rx="0" fill="white"/>
+<text x="573.5" y="356" text-anchor="middle" font-size="14.5" font-weight="600" fill="#00705e">PutItem · Direct REST · get_order · 403</text>
+<rect x="22" y="377" width="916" height="37" rx="8" fill="#e6f5f0"/>
+<text x="38" y="401" text-anchor="start" font-size="13" font-weight="700" fill="#00705e">MCP SIDEBAR</text>
+<text x="170" y="401" text-anchor="start" font-size="15" font-weight="500" fill="#112f32">The connected app calls open_orders. The MCP Lambda reads the authorized order list.</text>
+<path d="M480 446 L667 446" stroke="#6d3bae" stroke-width="1.9" fill="none"/>
+<path transform="translate(667 446) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#6d3bae"/>
+<text x="573.5" y="439" text-anchor="middle" font-size="14.5" font-weight="600" fill="#6d3bae">GET /orders · SigV4</text>
+<path d="M667 481 L480 481" stroke="#6d3bae" stroke-width="1.9" fill="none" stroke-dasharray="5 5"/>
+<path transform="translate(480 481) rotate(180)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#6d3bae"/>
+<text x="573.5" y="474" text-anchor="middle" font-size="14.5" font-weight="600" fill="#6d3bae">200 OK · trace ID</text>
+<path d="M480 516 L854 516" stroke="#00705e" stroke-width="1.9" fill="none"/>
+<path transform="translate(854 516) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<rect x="513.0" y="494" width="308" height="19" rx="0" fill="white"/>
+<text x="667.0" y="509" text-anchor="middle" font-size="14.5" font-weight="600" fill="#00705e">PutItem · Sidebar · open_orders · 200</text>
+<rect x="22" y="530" width="916" height="37" rx="8" fill="#e6f5f0"/>
+<text x="38" y="554" text-anchor="start" font-size="13" font-weight="700" fill="#00705e">LIVE FEED</text>
+<text x="170" y="554" text-anchor="start" font-size="15" font-weight="500" fill="#112f32">Every five seconds, the visible view checks for new calls using the current web session.</text>
+<path d="M106 599 L293 599" stroke="#2456b5" stroke-width="1.9" fill="none"/>
+<path transform="translate(293 599) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<text x="199.5" y="592" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2456b5">GET /api/telemetry</text>
+<path d="M293 634 L854 634" stroke="#00705e" stroke-width="1.9" fill="none"/>
+<path transform="translate(854 634) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<rect x="403.5" y="612" width="340" height="19" rx="0" fill="white"/>
+<text x="573.5" y="627" text-anchor="middle" font-size="14.5" font-weight="600" fill="#00705e">Query by hashed user ID · last 15 minutes</text>
+<path d="M854 669 L293 669" stroke="#00705e" stroke-width="1.9" fill="none" stroke-dasharray="5 5"/>
+<path transform="translate(293 669) rotate(180)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<rect x="447.5" y="647" width="252" height="19" rx="0" fill="white"/>
+<text x="573.5" y="662" text-anchor="middle" font-size="14.5" font-weight="600" fill="#00705e">Up to 50 events · newest first</text>
+<path d="M293 704 L106 704" stroke="#2456b5" stroke-width="1.9" fill="none" stroke-dasharray="5 5"/>
+<path transform="translate(106 704) rotate(180)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<text x="199.5" y="697" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2456b5">Call metadata</text>
+<rect x="22" y="734" width="916" height="37" rx="8" fill="#e6f5f0"/>
+<text x="38" y="758" text-anchor="start" font-size="13" font-weight="700" fill="#00705e">PRIVACY</text>
+<text x="170" y="758" text-anchor="start" font-size="15" font-weight="500" fill="#112f32">The table excludes order IDs, prompts, refund reasons, confirmation codes and credentials.</text>
+</g>
+</svg>

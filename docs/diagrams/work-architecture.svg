@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="630" viewBox="0 0 960 630" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="681" viewBox="0 0 960 681" role="img" aria-labelledby="title description">
 <title id="title">Customer Order Management · Plugin architecture · ChatGPT Work</title>
-<desc id="description">In ChatGPT Work, the workspace plugin guides a chat request to a business tool. The read-only sidebar uses an app-only launcher. Both use the same connection. The plugin uses the app ID in .app.json to select the registered Customer Operations app. Cognito issues a scoped MCP token for each signed-in user. MCP verifies the user and signs a request to the Orders REST API, which checks access in DynamoDB.</desc>
+<desc id="description">In ChatGPT Work, the workspace plugin guides a chat request to a business tool. The read-only sidebar uses an app-only launcher. Both use the same connection. The plugin uses the app ID in .app.json to select the registered Customer Operations app. Cognito issues a scoped MCP token for each signed-in user. MCP verifies the user and signs a request to the Orders REST API, which checks access in DynamoDB. The MCP Lambda records chat tools as MCP tool and open_orders as Sidebar.</desc>
 <g font-family="Arial, Helvetica, sans-serif">
-<rect x="0" y="0" width="960" height="630" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="0" y="0" width="960" height="681" rx="0" fill="#ffffff" stroke="none"/>
 <rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e" stroke="none"/>
 <text x="42" y="36" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">CUSTOMER ORDER MANAGEMENT</text>
 <text x="933" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#435e75">AWS   ·   us-east-1</text>
@@ -111,5 +111,8 @@
 <path transform="translate(690.5 506) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
 <text x="643.5" y="496" text-anchor="middle" font-size="12.8" font-weight="700" fill="#00705e">Read / write</text>
 <text x="26" y="607" text-anchor="start" font-size="16" font-weight="500" fill="#112f32">Chat requests and the sidebar use the same OAuth connection. The Orders REST API checks access.</text>
+<rect x="22" y="627" width="916" height="37" rx="8" fill="#e6f5f0"/>
+<text x="38" y="651" text-anchor="start" font-size="13" font-weight="700" fill="#00705e">TELEMETRY</text>
+<text x="170" y="651" text-anchor="start" font-size="15" font-weight="500" fill="#112f32">The MCP Lambda records chat tools as MCP tool and open_orders as Sidebar.</text>
 </g>
 </svg>

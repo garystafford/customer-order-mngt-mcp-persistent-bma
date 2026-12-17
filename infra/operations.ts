@@ -25,6 +25,13 @@ export class OperationsStack extends Stack {
     });
     const orders = table('Orders');
     const sessions = table('Sessions', 'expiresAt');
+    const telemetry = new dynamo.Table(this, 'Telemetry', {
+      partitionKey: { name: 'owner', type: dynamo.AttributeType.STRING },
+      sortKey: { name: 'eventKey', type: dynamo.AttributeType.STRING },
+      billingMode: dynamo.BillingMode.PAY_PER_REQUEST,
+      encryption: dynamo.TableEncryption.AWS_MANAGED,
+      timeToLiveAttribute: 'expiresAt',
+    });
     const ordersApi = new api.HttpApi(this, 'OrdersApi', {
       apiName: 'openai-agents-api-plugin-auth-demo-orders', createDefaultStage: false,
     });
@@ -58,6 +65,7 @@ export class OperationsStack extends Stack {
     };
     const mcp = fn('Mcp','mcp',{
       ISSUER:identity.pool.userPoolProviderUrl, MCP_RESOURCE:identity.resource,
+      WEB_CLIENT_ID:webClient.ref, TELEMETRY_TABLE:telemetry.tableName,
       CLIENT_IDS:identity.localClient.userPoolClientId+','+identity.codexClient.userPoolClientId+','+webClient.ref,
       ORDERS_URL:ordersApi.apiEndpoint, ORDERS_WEB_ORIGIN:web.siteUrl,
     });
@@ -76,6 +84,7 @@ export class OperationsStack extends Stack {
       conditions:{'ForAllValues:StringEquals':{'dynamodb:LeadingKeys':fixtures('rep','manager').map(row=>row.id)}},
     }));
     const backend = fn('Application','web',{
+      TELEMETRY_TABLE:telemetry.tableName,
       SESSIONS_TABLE:sessions.tableName, MCP_RESOURCE:identity.resource, SITE_URL:web.siteUrl, ORDERS_URL:ordersApi.apiEndpoint,
       ASSETS_BUCKET:web.bucket.bucketName,WORKER_NAME:worker.functionName,...agentDisplay,RESET_NAME:reset.functionName,
       CLIENT_ID:webClient.ref,USER_POOL_ID:identity.pool.userPoolId,LOGIN_URL:identity.domain.baseUrl(),
@@ -93,6 +102,8 @@ export class OperationsStack extends Stack {
       actions:['dynamodb:DeleteItem'], resources:[sessions.tableArn],
       conditions:{'ForAllValues:StringLike':{'dynamodb:LeadingKeys':['confirm#*']}},
     }));
+    telemetry.grant(mcp, 'dynamodb:PutItem');
+    telemetry.grant(backend, 'dynamodb:PutItem', 'dynamodb:Query');
     sessions.grant(backend, 'dynamodb:GetItem','dynamodb:PutItem','dynamodb:UpdateItem','dynamodb:DeleteItem');
     const apiArn=(apiId:string)=>`arn:${this.partition}:execute-api:${this.region}:${this.account}:${apiId}`;
     for (const caller of [mcp,backend]) caller.addToRolePolicy(new iam.PolicyStatement({
@@ -133,7 +144,7 @@ export class OperationsStack extends Stack {
     attach(this,'Gateway',identity.endpoint.apiId,mcp,['POST /mcp','GET /mcp','DELETE /mcp','GET /.well-known/oauth-protected-resource/mcp','GET /.well-known/oauth-protected-resource'],'JWT');
     // Site route logical IDs use array indexes. Append routes to preserve the deployed keys.
     attach(this,'Site',web.api.apiId,backend,['GET /auth/login','GET /auth/callback','POST /auth/logout','GET /api/me','POST /api/tool','POST /api/confirm',
-      'POST /api/chat','GET /api/chat/{jobId}','GET /','GET /{asset}','GET /auth/signed-out','POST /api/reset','POST /api/chat/new'],'NONE');
+      'POST /api/chat','GET /api/chat/{jobId}','GET /','GET /{asset}','GET /auth/signed-out','POST /api/reset','POST /api/chat/new','GET /api/telemetry'],'NONE');
     for (const [key,value] of Object.entries({
       OrdersUrl:ordersApi.apiEndpoint,OrdersTable:orders.tableName,SiteUrl:web.siteUrl,WebClientId:webClient.ref,
       McpUrl:identity.resource,OrderLogs:business.logGroup.logGroupName,McpLogs:mcp.logGroup.logGroupName,

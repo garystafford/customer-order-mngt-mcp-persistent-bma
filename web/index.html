@@ -29,6 +29,7 @@
         Customer Order Management
       </div>
       <div id="signed-in" class="tools" hidden>
+        <a id="activity-link" class="btn quiet" href="#telemetry"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>Telemetry</a>
         <button type="button" id="arch-open" aria-haspopup="dialog" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8" y="2" width="8" height="6" rx="1.5"/><path d="M12 8v4M5 16v-4h14v4"/><rect x="2" y="16" width="6" height="6" rx="1.5"/><rect x="16" y="16" width="6" height="6" rx="1.5"/></svg>Architecture</button>
 <div id="assistant-toggle"></div>
         <button id="activity" class="btn quiet"><svg class="ico"><use href="#trace"/></svg> Activity <span id="activity-count"></span></button>
@@ -97,6 +98,49 @@
         <section id="detail" tabindex="-1" class="panel" aria-label="Selected order"></section>
       </div>
     </section>
+    <section id="telemetry-view" hidden aria-labelledby="telemetry-title">
+      <div class="telemetry-intro">
+        <div>
+          <a href="#workspace" class="back-link">← Orders</a>
+          <h1 id="telemetry-title">Telemetry</h1>
+          <p>Up to 50 recent calls for your account in the last 15 minutes.</p>
+        </div>
+        <div class="activity-bar">
+          <span id="feed-status" role="status"></span>
+          <button id="pause-feed">Pause</button>
+          <button id="refresh-feed">Refresh</button>
+        </div>
+      </div>
+      <div class="activity-grid">
+        <section class="feed-panel">
+          <div class="feed-head">
+            <h2>Recent calls</h2>
+            <div class="activity-bar">
+              <select id="source-filter" aria-label="Request source">
+                <option value="">All sources</option>
+                <option value="assistant">Web assistant</option>
+                <option value="direct">Direct REST</option>
+                <option value="plugin">MCP tool</option>
+                <option value="sidebar">Sidebar</option>
+              </select>
+              <select id="decision-filter" aria-label="Request outcome">
+                <option value="">All outcomes</option>
+                <option>Allowed</option><option>Denied</option><option>Error</option>
+              </select>
+              <input id="trace-filter" aria-label="Search by operation or trace ID" type="search" placeholder="Operation or trace ID">
+            </div>
+          </div>
+          <div id="feed-totals" hidden></div>
+          <div id="feed-labels" class="feed-line" aria-hidden="true" hidden>
+            <span>Time</span><span>Source</span><span>Operation</span><span>Outcome</span><span>REST time</span>
+          </div>
+          <div id="feed-list" role="group" aria-label="Calls, newest first"></div>
+          <div id="feed-empty" class="empty"></div>
+        </section>
+        <aside id="call-detail" aria-label="Selected call"></aside>
+      </div>
+      <p class="muted">REST time covers the signed request and response. It excludes model time. The path shows the architecture for each call.</p>
+    </section>
   </main>
   <footer class="wrap"><span>Customer Order Management</span></footer>
   <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
@@ -123,6 +167,7 @@
       <div class="eyebrow">Access controls</div>
       <p class="muted">The web Lambda calls the Orders REST API directly, bypassing the agent and MCP.</p>
     </div>
+    <a class="watch-link" href="#telemetry" target="_blank" rel="noopener">Open telemetry in a new tab ↗</a>
     <div id="event-list"></div>
   </dialog>
   <dialog id="agent" aria-labelledby="agent-title">
@@ -176,6 +221,7 @@
       <button data-view="web">Web application</button>
       <button data-view="plugin">Plugin</button>
       <button data-view="security">Security &amp; authorization</button>
+      <button data-view="telemetry">Telemetry</button>
     </div>
     <button id="av-close" aria-label="Close architecture" title="Close (Esc)">×</button>
   </div>
@@ -215,11 +261,11 @@
   </div>
 </dialog>
 <!-- diagrams:start -->
-<template id="av-web-architecture"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="872" viewBox="0 0 960 872" role="img" aria-labelledby="title description">
+<template id="av-web-architecture"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="923" viewBox="0 0 960 923" role="img" aria-labelledby="title description">
 <title id="title">Customer Order Management · Web Application Architecture</title>
-<desc id="description">Cognito signs in the user. For manual actions, the web Lambda signs a direct request to the Orders REST API. The saved Bedrock agent holds the model, instructions from the three shared skills, response schema and IAM role. The worker starts a session by agent_id and reuses it for this chat. Each message starts a separate worker job. The worker calls MCP with the current user’s OAuth token and returns only the tool result to Bedrock. New chat ends the conversation and keeps the user signed in. An encrypted SQS message schedules cleanup at sign-in expiry. MCP signs a request to the same REST API. The API checks permissions for each user.</desc>
+<desc id="description">Cognito signs in the user. For manual actions, the web Lambda signs a direct request to the Orders REST API. The saved Bedrock agent holds the model, instructions from the three shared skills, response schema and IAM role. The worker starts a session by agent_id and reuses it for this chat. Each message starts a separate worker job. The worker calls MCP with the current user’s OAuth token and returns only the tool result to Bedrock. New chat ends the conversation and keeps the user signed in. An encrypted SQS message schedules cleanup at sign-in expiry. MCP signs a request to the same REST API. The API checks permissions for each user. The web and MCP Lambdas record REST outcomes and timing in a separate DynamoDB table.</desc>
 <g font-family="Arial, Helvetica, sans-serif">
-<rect x="0" y="0" width="960" height="872" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="0" y="0" width="960" height="923" rx="0" fill="#ffffff" stroke="none"/>
 <rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e" stroke="none"/>
 <text x="42" y="36" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">CUSTOMER ORDER MANAGEMENT</text>
 <text x="933" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#435e75">AWS   ·   us-east-1</text>
@@ -368,6 +414,9 @@
 <text x="687" y="774" font-size="16" font-weight="700" fill="#112f32">New chat</text>
 <text x="656" y="796" font-size="14.5" fill="#435e75">Clear context and stay signed in.</text>
 <text x="26" y="849" text-anchor="start" font-size="16" font-weight="500" fill="#112f32">When sign-in expires, a delayed Amazon SQS message tells the worker to delete the Bedrock session.</text>
+<rect x="22" y="869" width="916" height="37" rx="8" fill="#e6f5f0"/>
+<text x="38" y="893" text-anchor="start" font-size="13" font-weight="700" fill="#00705e">TELEMETRY</text>
+<text x="170" y="893" text-anchor="start" font-size="15" font-weight="500" fill="#112f32">The web and MCP Lambdas record REST outcomes and timing in a separate DynamoDB table.</text>
 </g>
 </svg></template>
 <template id="av-web-direct"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="605" viewBox="0 0 960 605" role="img" aria-labelledby="title description">
@@ -506,11 +555,11 @@
 <text x="535" y="766" font-size="14.5" fill="#435e75">Ends this conversation and keeps you signed in.</text>
 </g>
 </svg></template>
-<template id="av-work-architecture"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="630" viewBox="0 0 960 630" role="img" aria-labelledby="title description">
+<template id="av-work-architecture"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="681" viewBox="0 0 960 681" role="img" aria-labelledby="title description">
 <title id="title">Customer Order Management · Plugin architecture · ChatGPT Work</title>
-<desc id="description">In ChatGPT Work, the workspace plugin guides a chat request to a business tool. The read-only sidebar uses an app-only launcher. Both use the same connection. The plugin uses the app ID in .app.json to select the registered Customer Operations app. Cognito issues a scoped MCP token for each signed-in user. MCP verifies the user and signs a request to the Orders REST API, which checks access in DynamoDB.</desc>
+<desc id="description">In ChatGPT Work, the workspace plugin guides a chat request to a business tool. The read-only sidebar uses an app-only launcher. Both use the same connection. The plugin uses the app ID in .app.json to select the registered Customer Operations app. Cognito issues a scoped MCP token for each signed-in user. MCP verifies the user and signs a request to the Orders REST API, which checks access in DynamoDB. The MCP Lambda records chat tools as MCP tool and open_orders as Sidebar.</desc>
 <g font-family="Arial, Helvetica, sans-serif">
-<rect x="0" y="0" width="960" height="630" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="0" y="0" width="960" height="681" rx="0" fill="#ffffff" stroke="none"/>
 <rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e" stroke="none"/>
 <text x="42" y="36" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">CUSTOMER ORDER MANAGEMENT</text>
 <text x="933" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#435e75">AWS   ·   us-east-1</text>
@@ -619,6 +668,9 @@
 <path transform="translate(690.5 506) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
 <text x="643.5" y="496" text-anchor="middle" font-size="12.8" font-weight="700" fill="#00705e">Read / write</text>
 <text x="26" y="607" text-anchor="start" font-size="16" font-weight="500" fill="#112f32">Chat requests and the sidebar use the same OAuth connection. The Orders REST API checks access.</text>
+<rect x="22" y="627" width="916" height="37" rx="8" fill="#e6f5f0"/>
+<text x="38" y="651" text-anchor="start" font-size="13" font-weight="700" fill="#00705e">TELEMETRY</text>
+<text x="170" y="651" text-anchor="start" font-size="15" font-weight="500" fill="#112f32">The MCP Lambda records chat tools as MCP tool and open_orders as Sidebar.</text>
 </g>
 </svg></template>
 <template id="av-work-oauth"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="796" viewBox="0 0 960 796" role="img" aria-labelledby="title description">
@@ -783,11 +835,11 @@
 <text x="916" y="816" text-anchor="end" font-size="17" font-weight="700" fill="#00705e">Only an assigned manager can confirm a refund in the web app.</text>
 </g>
 </svg></template>
-<template id="av-codex-architecture"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="630" viewBox="0 0 960 630" role="img" aria-labelledby="title description">
+<template id="av-codex-architecture"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="681" viewBox="0 0 960 681" role="img" aria-labelledby="title description">
 <title id="title">Customer Order Management · Plugin architecture · Managed Codex</title>
-<desc id="description">In managed Codex, the workspace plugin references the registered Customer Operations app in .app.json. Cognito returns an authorization code to the app’s HTTPS callback. Cognito issues a scoped MCP token for each signed-in user. MCP verifies the user and signs a request to the Orders REST API, which checks access in DynamoDB.</desc>
+<desc id="description">In managed Codex, the workspace plugin references the registered Customer Operations app in .app.json. Cognito returns an authorization code to the app’s HTTPS callback. Cognito issues a scoped MCP token for each signed-in user. MCP verifies the user and signs a request to the Orders REST API, which checks access in DynamoDB. The MCP Lambda records tool calls by account, operation, status, REST time and trace ID.</desc>
 <g font-family="Arial, Helvetica, sans-serif">
-<rect x="0" y="0" width="960" height="630" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="0" y="0" width="960" height="681" rx="0" fill="#ffffff" stroke="none"/>
 <rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e" stroke="none"/>
 <text x="42" y="36" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">CUSTOMER ORDER MANAGEMENT</text>
 <text x="933" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#435e75">AWS   ·   us-east-1</text>
@@ -895,6 +947,9 @@
 <path transform="translate(690.5 506) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
 <text x="643.5" y="496" text-anchor="middle" font-size="12.8" font-weight="700" fill="#00705e">Read / write</text>
 <text x="26" y="607" text-anchor="start" font-size="16" font-weight="500" fill="#112f32">The registered app sends the user’s token to MCP. The Orders REST API checks record access.</text>
+<rect x="22" y="627" width="916" height="37" rx="8" fill="#e6f5f0"/>
+<text x="38" y="651" text-anchor="start" font-size="13" font-weight="700" fill="#00705e">TELEMETRY</text>
+<text x="170" y="651" text-anchor="start" font-size="15" font-weight="500" fill="#112f32">The MCP Lambda records tool calls by account, operation, status, REST time and trace ID.</text>
 </g>
 </svg></template>
 <template id="av-codex-oauth"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="796" viewBox="0 0 960 796" role="img" aria-labelledby="title description">
@@ -979,11 +1034,11 @@
 <text x="916" y="750" text-anchor="end" font-size="17" font-weight="700" fill="#00705e">Representative · 403 Forbidden     /     Manager · 200 OK</text>
 </g>
 </svg></template>
-<template id="av-authorization"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="609" viewBox="0 0 960 609" role="img" aria-labelledby="title description">
+<template id="av-authorization"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="660" viewBox="0 0 960 660" role="img" aria-labelledby="title description">
 <title id="title">Customer Order Management · Where each request is checked</title>
-<desc id="description">Cognito issues a scoped access token for each user. The web application checks sessions for direct requests. The web worker, the registered workspace app and local Codex each send the signed-in user’s access token directly to MCP. The ChatGPT sidebar calls open_orders with the connected employee’s token. The Orders REST API verifies the Lambda role and SigV4 signature, then checks tenant, assignment and permissions. Refund approval requires manager confirmation in the web app.</desc>
+<desc id="description">Cognito issues a scoped access token for each user. The web application checks sessions for direct requests. The web worker, the registered workspace app and local Codex each send the signed-in user’s access token directly to MCP. The ChatGPT sidebar calls open_orders with the connected employee’s token. The Orders REST API verifies the Lambda role and SigV4 signature, then checks tenant, assignment and permissions. Refund approval requires manager confirmation in the web app. The web Lambda checks the session and queries only the signed-in account’s call history.</desc>
 <g font-family="Arial, Helvetica, sans-serif">
-<rect x="0" y="0" width="960" height="609" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="0" y="0" width="960" height="660" rx="0" fill="#ffffff" stroke="none"/>
 <rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e" stroke="none"/>
 <text x="42" y="36" text-anchor="start" font-size="13" font-weight="700" fill="#00705e" letter-spacing="1.1">ORDERS  /  AUTHORIZATION</text>
 <text x="933" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#435e75">AWS   ·   us-east-1</text>
@@ -1052,6 +1107,92 @@
 <text x="499" y="510" text-anchor="start" font-size="16" font-weight="700" fill="#112f32">Manager</text>
 <text x="499" y="539" text-anchor="start" font-size="24" font-weight="700" fill="#00705e">200 OK</text>
 <text x="499" y="563" text-anchor="start" font-size="15" font-weight="400" fill="#435e75">Order assigned to this manager</text>
+<rect x="22" y="606" width="916" height="37" rx="8" fill="#e6f5f0"/>
+<text x="38" y="630" text-anchor="start" font-size="13" font-weight="700" fill="#00705e">TELEMETRY</text>
+<text x="170" y="630" text-anchor="start" font-size="15" font-weight="500" fill="#112f32">The web Lambda checks the session and queries only the signed-in account’s call history.</text>
+</g>
+</svg></template>
+<template id="av-telemetry"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="790" viewBox="0 0 960 790" role="img" aria-labelledby="title description">
+<title id="title">Customer Order Management · Telemetry</title>
+<desc id="description">The web Lambda and MCP Lambda record Orders REST API attempts in a dedicated DynamoDB table. The web Lambda checks the session and returns recent calls for the signed-in account.</desc>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="960" height="790" rx="0" fill="white"/>
+<rect x="25" y="23" width="6" height="16" rx="3" fill="#00705e"/>
+<text x="42" y="36" text-anchor="start" font-size="13" font-weight="700" fill="#00705e">CUSTOMER ORDER MANAGEMENT   /   TELEMETRY</text>
+<text x="930" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#435e75">AWS  ·  us-east-1</text>
+<text x="24" y="75" text-anchor="start" font-size="29" font-weight="700" fill="#112f32">From REST call to account history</text>
+<text x="25" y="103" text-anchor="start" font-size="16" font-weight="400" fill="#435e75">Each Lambda times the REST call it signs. The web app reads both sources through one authenticated endpoint.</text>
+<rect x="22" y="123" width="168" height="56" rx="8" fill="#123c39"/>
+<text x="106" y="146" text-anchor="middle" font-size="16" font-weight="700" fill="white">Orders web app</text>
+<text x="106" y="166" text-anchor="middle" font-size="14" font-weight="400" fill="#d9f3ed">Signed-in browser</text>
+<path d="M106 179V721" stroke="#cad8d5" stroke-width="1.4" fill="none"/>
+<rect x="209" y="123" width="168" height="56" rx="8" fill="#eff5f4"/>
+<text x="293" y="146" text-anchor="middle" font-size="16" font-weight="700" fill="#112f32">Web Lambda</text>
+<text x="293" y="166" text-anchor="middle" font-size="14" font-weight="400" fill="#435e75">Direct requests</text>
+<path d="M293 179V721" stroke="#cad8d5" stroke-width="1.4" fill="none"/>
+<rect x="396" y="123" width="168" height="56" rx="8" fill="#eff5f4"/>
+<text x="480" y="146" text-anchor="middle" font-size="16" font-weight="700" fill="#112f32">MCP Lambda</text>
+<text x="480" y="166" text-anchor="middle" font-size="14" font-weight="400" fill="#435e75">Tools and sidebar</text>
+<path d="M480 179V721" stroke="#cad8d5" stroke-width="1.4" fill="none"/>
+<rect x="583" y="123" width="168" height="56" rx="8" fill="#eff5f4"/>
+<text x="667" y="146" text-anchor="middle" font-size="16" font-weight="700" fill="#112f32">Orders REST API</text>
+<text x="667" y="166" text-anchor="middle" font-size="14" font-weight="400" fill="#435e75">Order permissions</text>
+<path d="M667 179V721" stroke="#cad8d5" stroke-width="1.4" fill="none"/>
+<rect x="770" y="123" width="168" height="56" rx="8" fill="#123c39"/>
+<text x="854" y="146" text-anchor="middle" font-size="16" font-weight="700" fill="white">DynamoDB</text>
+<text x="854" y="166" text-anchor="middle" font-size="14" font-weight="400" fill="#d9f3ed">Telemetry table</text>
+<path d="M854 179V721" stroke="#cad8d5" stroke-width="1.4" fill="none"/>
+<rect x="22" y="189" width="916" height="37" rx="8" fill="#e6f5f0"/>
+<text x="38" y="213" text-anchor="start" font-size="13" font-weight="700" fill="#00705e">DIRECT REST</text>
+<text x="170" y="213" text-anchor="start" font-size="15" font-weight="500" fill="#112f32">A representative tries to read an order outside their assignment.</text>
+<path data-flow-step="1" d="M106 258 L293 258" stroke="#2456b5" stroke-width="1.9" fill="none"/>
+<path transform="translate(293 258) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<text x="199.5" y="251" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2456b5">POST /api/tool</text>
+<path data-flow-step="2" d="M293 293 L667 293" stroke="#2456b5" stroke-width="1.9" fill="none"/>
+<path transform="translate(667 293) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<rect x="378.0" y="271" width="204" height="19" rx="0" fill="white"/>
+<text x="480.0" y="286" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2456b5">GET /orders/{id} · SigV4</text>
+<path data-flow-step="3" d="M667 328 L293 328" stroke="#2456b5" stroke-width="1.9" fill="none" stroke-dasharray="5 5"/>
+<path transform="translate(293 328) rotate(180)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<rect x="378.0" y="306" width="204" height="19" rx="0" fill="white"/>
+<text x="480.0" y="321" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2456b5">403 Forbidden · trace ID</text>
+<path data-flow-step="4" d="M293 363 L854 363" stroke="#00705e" stroke-width="1.9" fill="none"/>
+<path transform="translate(854 363) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<rect x="411.5" y="341" width="324" height="19" rx="0" fill="white"/>
+<text x="573.5" y="356" text-anchor="middle" font-size="14.5" font-weight="600" fill="#00705e">PutItem · Direct REST · get_order · 403</text>
+<rect x="22" y="377" width="916" height="37" rx="8" fill="#e6f5f0"/>
+<text x="38" y="401" text-anchor="start" font-size="13" font-weight="700" fill="#00705e">MCP SIDEBAR</text>
+<text x="170" y="401" text-anchor="start" font-size="15" font-weight="500" fill="#112f32">The connected app calls open_orders. The MCP Lambda reads the authorized order list.</text>
+<path data-flow-step="5" d="M480 446 L667 446" stroke="#6d3bae" stroke-width="1.9" fill="none"/>
+<path transform="translate(667 446) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#6d3bae"/>
+<text x="573.5" y="439" text-anchor="middle" font-size="14.5" font-weight="600" fill="#6d3bae">GET /orders · SigV4</text>
+<path data-flow-step="6" d="M667 481 L480 481" stroke="#6d3bae" stroke-width="1.9" fill="none" stroke-dasharray="5 5"/>
+<path transform="translate(480 481) rotate(180)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#6d3bae"/>
+<text x="573.5" y="474" text-anchor="middle" font-size="14.5" font-weight="600" fill="#6d3bae">200 OK · trace ID</text>
+<path data-flow-step="7" d="M480 516 L854 516" stroke="#00705e" stroke-width="1.9" fill="none"/>
+<path transform="translate(854 516) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<rect x="513.0" y="494" width="308" height="19" rx="0" fill="white"/>
+<text x="667.0" y="509" text-anchor="middle" font-size="14.5" font-weight="600" fill="#00705e">PutItem · Sidebar · open_orders · 200</text>
+<rect x="22" y="530" width="916" height="37" rx="8" fill="#e6f5f0"/>
+<text x="38" y="554" text-anchor="start" font-size="13" font-weight="700" fill="#00705e">LIVE FEED</text>
+<text x="170" y="554" text-anchor="start" font-size="15" font-weight="500" fill="#112f32">Every five seconds, the visible view checks for new calls using the current web session.</text>
+<path data-flow-step="8" d="M106 599 L293 599" stroke="#2456b5" stroke-width="1.9" fill="none"/>
+<path transform="translate(293 599) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<text x="199.5" y="592" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2456b5">GET /api/telemetry</text>
+<path data-flow-step="9" d="M293 634 L854 634" stroke="#00705e" stroke-width="1.9" fill="none"/>
+<path transform="translate(854 634) rotate(0)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<rect x="403.5" y="612" width="340" height="19" rx="0" fill="white"/>
+<text x="573.5" y="627" text-anchor="middle" font-size="14.5" font-weight="600" fill="#00705e">Query by hashed user ID · last 15 minutes</text>
+<path data-flow-step="10" d="M854 669 L293 669" stroke="#00705e" stroke-width="1.9" fill="none" stroke-dasharray="5 5"/>
+<path transform="translate(293 669) rotate(180)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#00705e"/>
+<rect x="447.5" y="647" width="252" height="19" rx="0" fill="white"/>
+<text x="573.5" y="662" text-anchor="middle" font-size="14.5" font-weight="600" fill="#00705e">Up to 50 events · newest first</text>
+<path data-flow-step="11" d="M293 704 L106 704" stroke="#2456b5" stroke-width="1.9" fill="none" stroke-dasharray="5 5"/>
+<path transform="translate(106 704) rotate(180)" d="M-9 -4.6 0 0 -9 4.6 -7 0Z" fill="#2456b5"/>
+<text x="199.5" y="697" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2456b5">Call metadata</text>
+<rect x="22" y="734" width="916" height="37" rx="8" fill="#e6f5f0"/>
+<text x="38" y="758" text-anchor="start" font-size="13" font-weight="700" fill="#00705e">PRIVACY</text>
+<text x="170" y="758" text-anchor="start" font-size="15" font-weight="500" fill="#112f32">The table excludes order IDs, prompts, refund reasons, confirmation codes and credentials.</text>
 </g>
 </svg></template>
 <!-- diagrams:end -->

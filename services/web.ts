@@ -5,6 +5,7 @@ import { DynamoDBClient, TransactionCanceledException } from '@aws-sdk/client-dy
 import { DynamoDBDocumentClient, DeleteCommand, GetCommand, PutCommand, TransactWriteCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { CognitoJwtVerifier } from 'aws-jwt-verify';
 import { z } from 'zod';
+import { recentEvents } from './telemetry';
 import { asset } from './assets';
 import { orderId, requestSchema, type OrderRequest, type Principal } from './order-actions';
 import { createOrdersClient } from './orders-client';
@@ -433,6 +434,14 @@ export async function handler(event: Event): Promise<Reply> {
         return await enqueue(session, event);
       case 'POST /api/chat/new':
         return await newChat(session, event);
+      case 'GET /api/telemetry': {
+        if (event.rawQueryString) throw invalid();
+        // A second tab may have replaced the cookie since this page signed in.
+        if (event.headers['x-csrf-token'] !== session.csrf) throw noSession();
+        const events = await recentEvents(session.sub);
+        if (session.expiresAt <= now()) throw noSession();
+        return json(200, { events });
+      }
       case 'GET /api/me':
         return await me(session);
       case 'POST /auth/logout':

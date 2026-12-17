@@ -13,6 +13,7 @@ type Settings = {
   resource: string;
   issuer: string;
   clients: string[];
+  webClientId?: string;
   origins: string[];
   ordersUrl: string;
   sidebar: Sidebar;
@@ -55,10 +56,6 @@ function principal(event: Event, config: Settings): Principal | Reply {
 
 export function createMcpHandler(config: Settings, http = fetch, credentials?: Credentials) {
   const orders = createOrdersClient(config, 'mcp', http, credentials);
-  async function call(user: Principal, request: OrderRequest): Promise<CallToolResult> {
-    const { isError, ...result } = await orders(user, request);
-    return { content: [{ type: 'text', text: JSON.stringify(result) }], isError };
-  }
 
   return async (event: Event): Promise<Reply> => {
     if (event.requestContext.http.method !== 'POST') return failure(405, 'POST required');
@@ -76,28 +73,35 @@ export function createMcpHandler(config: Settings, http = fetch, credentials?: C
 
     // No process-global session data. A warm Lambda can serve different users on successive requests.
     const server = new McpServer({ name: 'customer-operations', version: '1.0.0' });
+    // Only the web worker uses the web OAuth client. Classify each validated request independently.
+    const clientId = event.requestContext.authorizer.jwt.claims.client_id;
+    const source = clientId === config.webClientId ? 'assistant' : 'plugin';
+    const call = async (request: OrderRequest): Promise<CallToolResult> => {
+      const { isError, ...result } = await orders(user, request, source);
+      return { content: [{ type: 'text', text: JSON.stringify(result) }], isError };
+    };
     const read = { readOnlyHint: true, openWorldHint: false };
     server.registerTool('list_orders', {
       description: 'List the orders visible to the signed-in user.',
       inputSchema: z.strictObject({}), annotations: read,
-    }, args => call(user, { name: 'list_orders', arguments: args }));
+    }, args => call({ name: 'list_orders', arguments: args }));
     server.registerTool('get_order', {
       description: 'Review one order, its refund eligibility and current refund status.',
       inputSchema: z.strictObject({ orderId }), annotations: read,
-    }, args => call(user, { name: 'get_order', arguments: args }));
+    }, args => call({ name: 'get_order', arguments: args }));
     server.registerTool('request_refund', {
       description: 'Submit a refund request for the full order amount with an explicit user-provided reason.',
       inputSchema: z.strictObject({ orderId, reason }),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    }, args => call(user, { name: 'request_refund', arguments: args }));
+    }, args => call({ name: 'request_refund', arguments: args }));
     server.registerTool('approve_refund', {
       description: 'Approve a pending refund. Requires a manager and a fresh confirmation from the app. Never invent a confirmation.',
       inputSchema: z.strictObject({ orderId, confirmationId }),
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
-    }, args => call(user, { name: 'approve_refund', arguments: args }));
+    }, args => call({ name: 'approve_refund', arguments: args }));
 
     registerSidebar(server, config.sidebar, user, Number(event.requestContext.authorizer.jwt.claims.exp),
-      () => orders(user, { name: 'list_orders', arguments: {} }));
+      () => orders(user, { name: 'list_orders', arguments: {} }, 'sidebar'));
 
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined, enableJsonResponse: true, maxRequestBodySize: 65536,
@@ -136,6 +140,7 @@ export const handler = async (event: Event): Promise<Reply> => {
   handle ??= createMcpHandler({
     sidebar: { html: readFileSync(join(__dirname, 'orders.html'), 'utf8'), webOrigin: ORDERS_WEB_ORIGIN },
     region: AWS_REGION, resource: MCP_RESOURCE, issuer: ISSUER, ordersUrl: ORDERS_URL,
+    webClientId: process.env.WEB_CLIENT_ID,
     clients: CLIENT_IDS.split(',').map(value => value.trim()),
     origins: (ALLOWED_ORIGINS ?? '').split(',').map(value => value.trim()).filter(Boolean),
   });

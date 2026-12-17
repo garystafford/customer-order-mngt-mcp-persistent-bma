@@ -13,6 +13,8 @@ npm run check
 
 The check validates the shared skills and MCP settings, type-checks the project, runs the tests and synthesizes the CDK templates. The initial configuration contains placeholders for local checks.
 
+Run `npm run telemetry:test` separately to exercise the feed, filters, refresh controls, and session expiry with local fixtures. Set `CHROME_BIN` to your Chrome or Chromium executable if Playwright Chromium is unavailable.
+
 ## Select the AWS account and model
 
 Use an AWS profile or temporary AWS credentials in the environment. For a profile, set `AWS_PROFILE` to its name before running the commands below. The [AWS command wrapper](../scripts/aws-env.mjs) sets the region to `us-east-1`. The worker uses IAM to call Bedrock. It requires no OpenAI API key.
@@ -23,10 +25,10 @@ node scripts/aws-env.mjs aws sts get-caller-identity
 
 Verify the account and role. The stacks have fixed names. Use an isolated account or check for existing stacks before deploying. The seed and publish scripts check the project tags, including `owner=customer-orders` and `username=customer-orders`.
 
-| CDK ID                 | CloudFormation stack                            | Resources                                                                                                         |
-| ---------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `PluginAuthIdentity`   | `openai-agents-api-plugin-auth-demo-identity`   | Cognito user pool, groups, OAuth clients, resource scope and MCP HTTP API                                         |
-| `PluginAuthWeb`        | `PluginAuthWeb`                                 | Private S3 bucket, CloudFront distribution and web HTTP API                                                       |
+| CDK ID                 | CloudFormation stack                            | Resources                                                                                                 |
+| ---------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `PluginAuthIdentity`   | `openai-agents-api-plugin-auth-demo-identity`   | Cognito user pool, groups, OAuth clients, resource scope and MCP HTTP API                                 |
+| `PluginAuthWeb`        | `PluginAuthWeb`                                 | Private S3 bucket, CloudFront distribution and web HTTP API                                               |
 | `PluginAuthOperations` | `openai-agents-api-plugin-auth-demo-operations` | Saved agent, web OAuth client, API routes, Orders REST API, Lambda functions, IAM roles, DynamoDB and SQS |
 
 In [cdk.json](../cdk.json), replace `context.bedrockModelId` (`us.openai.example`) with a compatible `us.openai.` inference profile ID available to your account for Amazon Bedrock Managed Agents for OpenAI in `us-east-1`. Check that the destination regions for the profile match the [session role policy](../infra/bedrock.ts). Leave `context.chatGptOAuthCallbacks` empty until you register the workspace app.
@@ -39,6 +41,8 @@ node scripts/aws-env.mjs node_modules/.bin/cdk bootstrap "aws://${ACCOUNT_ID}/us
 ```
 
 ## Deploy the stacks
+
+**Upgrading an existing deployment for telemetry?** Keep the deployment’s configured endpoints and model. Follow [step 2](#2-configure-the-worker-and-deploy-all-stacks) to deploy the updated operations stack before running `npm run web:publish`. The stack adds the telemetry table, Lambda permissions, and `GET /api/telemetry`. Existing accounts and orders need no reseeding.
 
 ### 1. Create the identity stack
 
@@ -118,7 +122,9 @@ npm run identity:http
 npm run demo:test -- --ui
 ```
 
-These checks inspect AWS resource tags and S3 access controls, exercise Cognito sign-in, and check the web app’s protected assets, session isolation and order access. To exercise the assistant, run the following checks separately. Each makes billable Bedrock calls.
+These checks inspect AWS resource tags and S3 access controls, exercise Cognito sign-in, and check the web app’s protected assets, session isolation, and order access. To verify [telemetry](../README.md#watch-calls-in-telemetry-new-feature-in-221) manually, refresh the order list, copy the trace ID for `GET /orders` from **Activity**, and search for that ID in **Telemetry**. Look for a **Direct REST** call to `list_orders` with HTTP 200.
+
+To exercise the assistant, run the following checks separately. Each makes billable Bedrock calls.
 
 ```sh
 npm run demo:test -- --agent
@@ -152,6 +158,6 @@ After deploying the backend, [register the workspace app](codex-oauth.md#configu
 
 ## Lifecycle
 
-Sign-out, **New chat** and session expiry trigger cleanup of the current Bedrock session. The saved agent remains available to other signed-in users. DynamoDB TTL removes expired session, job and confirmation records asynchronously. These mechanisms leave the infrastructure running.
+Sign-out, **New chat** and session expiry trigger cleanup of the current Bedrock session. The saved agent remains available to other signed-in users. Telemetry spans sessions for the same account and excludes calls older than 15 minutes. DynamoDB TTL removes expired session, job, confirmation, and telemetry records asynchronously. These mechanisms leave the infrastructure running.
 
 To retire this deployment, confirm the target account and stack names, remove the operations stack first, then remove the web and identity stacks. Removing the operations stack deletes the saved agent through its custom resource. Review retained tables, S3 objects and the Cognito user pool separately. Remove workspace connections that still point to the retired MCP endpoint.

@@ -85,6 +85,20 @@ async function post(client: Client, path: string, body: object, status = 200, cs
   });
 }
 
+async function verifyTelemetry(client: Client, source: 'direct'|'assistant', ids: string[]) {
+  const response = await send(client.group+' '+source+' telemetry', site+'/api/telemetry', 200, {
+    cache:'no-store', headers:{ cookie:client.cookie, 'x-csrf-token':client.csrf },
+  });
+  check(response.headers.get('cache-control')?.includes('no-store'), 'Telemetry is cacheable');
+  const { events } = await response.json() as { events: Record<string,unknown>[] };
+  check(Array.isArray(events) && events.length <= 50 && events.every(row =>
+    Object.keys(row).sort().join(',') === 'durationMs,source,status,timestamp,tool,traceId' &&
+    Number.isSafeInteger(row.durationMs) && Number(row.durationMs) >= 0
+  ), 'Unexpected telemetry fields');
+  check(ids.every(id => events.some(row => row.traceId === id && row.source === source)),
+    'Missing '+source+' telemetry');
+}
+
 async function action(client: Client, name: string, args: Record<string, string>, expected = 200) {
   if (name === 'approve_refund' || name === 'request_refund') {
     check(args.orderId === disposable, 'Wrong test order');
@@ -103,6 +117,7 @@ async function action(client: Client, name: string, args: Record<string, string>
     'POST ' + path + (name === 'approve_refund' ? '/approve' : '/refund');
   check(result.route === route, 'Wrong REST resource');
   if (expected >= 400) check(!result.data.order && !result.data.orders, 'Denied response exposed orders');
+  await verifyTelemetry(client, 'direct', [result.traceId]);
   return result.data;
 }
 
@@ -177,6 +192,7 @@ async function chatTurn(client: Client, message: string, orderId?: string) {
       tools.every(name => name === 'get_order' || name === 'list_orders') &&
       traces.every((t, i) => t.tool === tools[i] && typeof t.traceId === 'string' && uuid.test(t.traceId)) &&
       new Set(traces.map(t => t.traceId)).size === traces.length, 'Invalid or repeated tool trace');
+    if (traces.length) await verifyTelemetry(client, 'assistant', traces.map(t => t.traceId));
     return { url, traces, answer: job.answer };
   }
   step = label + ' polling deadline';
@@ -332,6 +348,7 @@ async function main() {
   expectedAgentId = BedrockAgentId;
   site = new URL(SiteUrl).origin;
   await send('anonymous session', site + '/api/me', 401);
+  await send('anonymous telemetry', site + '/api/telemetry', 401);
   await send('MCP without a bearer token', McpUrl, 401, {
     method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }),
